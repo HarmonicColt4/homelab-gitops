@@ -7,7 +7,7 @@ metadata:
 spec:
   cron: "0 */4 * * *"
   task: "backup"
-  retain: 42 # 42 x 4h = 7 days
+  retain: 42  # 42 x 4h = 7 days
   concurrency: 2
   groups:
     - default

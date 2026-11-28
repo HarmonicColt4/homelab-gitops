@@ -15,17 +15,19 @@ Flux workload, so its inventory lives in a section of the root README.
 ```sh
 kustomize build --load-restrictor LoadRestrictionsNone <path> > /tmp/out.yml
 kubectl apply --dry-run=client -f /tmp/out.yml
+yamllint .
 ```
 
 - `<path>` is an app (`fluxcd/apps/<group>/<app>`, `fluxcd/apps/truecharts/<app>`) or a Flux path (`fluxcd/apps`, `fluxcd/infrastructure/controllers`, ...).
 - `--load-restrictor LoadRestrictionsNone` is required because `configurations:` references `fluxcd/kustomizeconfig.yml` from outside the built directory.
 - `fluxcd/cluster/` must **not** contain a `kustomization.yaml`; Flux auto-generates one from every YAML in that directory. `kustomize build fluxcd/cluster` therefore fails by design — never "fix" it by adding the file.
 - The `flux`, `terraform` and `truenas-mcp` binaries live in `/home/linuxbrew/.linuxbrew/bin`, which is not on the default non-interactive `PATH`; call the absolute path or prepend it. `kubectl` is available. `opencode.json` wires Flux, Garage, Gitea, Kubernetes, Talos and TrueNAS MCP servers.
-- No linter/formatter config exists; match the surrounding YAML style.
+- `yamllint` is configured by the root `.yamllint.yml` and enforced by both the `.pre-commit-config.yaml` hook (`pre-commit install`) and the Gitea Actions `yamllint` workflow on PRs and pushes to `main`. Encrypted `*.enc.yml` files and generated configs are excluded; match the surrounding YAML style where the linter is permissive.
 
 ## Non-obvious rules
 
 - New YAML files use `.yml`. Four tracked `.yaml` files are legacy — `fluxcd/cluster/flux-system/{kustomization,gotk-components,gotk-sync}.yaml` and `fluxcd/apps/razzia/kustomization.yaml` — do not rename them. `talos/clusters/*/configs/` and `terraform/**/.terraform/` are generated and gitignored, not repo content.
+- Every non-encrypted YAML file starts with `---` (enforced by `yamllint`). SOPS-encrypted `*.enc.yml` files are exempt because re-encrypting them strips the marker.
 - `.flux-preview/` is gitignored; use it for branch-tracking preview GitRepository/Kustomization objects.
 - `.roo/` and `.roomodes` are gitignored, so files under `.roo/rules-*/` are local-only and never committed.
 - Plaintext secrets are never committed. Under `**/secrets/`, only `*.enc.yml`, `*enc.env` and `kustomization.yml` are un-ignored. Encrypted files are consumed by `secretGenerator`/`secretRef`; Flux decrypts with the `sops-age` secret.
@@ -36,7 +38,7 @@ kubectl apply --dry-run=client -f /tmp/out.yml
 - Flux dependency chain: `infra-controllers` → `infra-configs` → `infra-iam` and `apps`/`truecharts-apps`; `infra-monitoring` depends on `infra-controllers`. A preview Kustomization for an app should `dependsOn: infra-configs`.
 - `fluxcd/kustomizeconfig.yml` must be wired via `configurations:` in any kustomization using `valuesFrom`/`secretRef`, or referenced names are not rewritten.
 - Renovate tracks Kubernetes images only in `deploy.yml`, `cronjob.yml`, `login-job.yml` and charts in `helmrelease.yml`/`repository.yml`; an image tag in any other filename is invisible. Regex managers additionally track the Talos installer image in `talos/clusters/*/patches/*.yml`, the Terraform version in `terraform/talos-clusters/*/README.md` and the CNPG `imageName` in `fluxcd/apps/truecharts/postgres/*/cluster.yml`.
-- The Gitea `upgrade-container-image` workflow only fires on opened/edited PRs touching `**/deploy.yml` or `**/cronjob.yml`.
+- The Gitea `upgrade-container-image` workflow only fires on opened/edited PRs touching `**/deploy.yml` or `**/cronjob.yml`. The `yamllint` workflow runs on PRs and pushes to `main` touching YAML or `.yamllint.yml`, with the same pinned yamllint version as the pre-commit hook.
 - PVCs that must survive pruning need `kustomize.toolkit.fluxcd.io/ssa: IfNotPresent`.
 - IngressRoutes: Traefik `websecure`, host `<name>.teamg.app`, no `tls:` block (wildcard cert). The name is usually the app (`mealie`, `sonarr`) but is sometimes abbreviated (`git` for Gitea, `nas` for TrueNAS, `id` for Pocket ID).
 - Use `strategy: Recreate` for any Deployment mounting a ReadWriteOnce volume (multi-attach deadlock).

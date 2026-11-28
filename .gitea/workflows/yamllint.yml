@@ -1,0 +1,28 @@
+---
+name: YAML lint
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "**/*.yml"
+      - "**/*.yaml"
+      - ".yamllint.yml"
+  pull_request:
+    paths:
+      - "**/*.yml"
+      - "**/*.yaml"
+      - ".yamllint.yml"
+
+jobs:
+  yamllint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install yamllint
+        run: |
+          python3 -m venv /tmp/yamllint-venv
+          /tmp/yamllint-venv/bin/pip install yamllint==1.38.0
+          echo "/tmp/yamllint-venv/bin" >> "$GITHUB_PATH"
+      - name: Lint YAML
+        run: yamllint .

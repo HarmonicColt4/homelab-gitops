@@ -1,3 +1,4 @@
+---
 dependencies:
   postgresql:
     enabled: false

@@ -7,7 +7,7 @@ metadata:
 spec:
   cron: "*/30 * * * *"
   task: "snapshot"
-  retain: 96 # 96 x 30m = 48h (2 days)
+  retain: 96  # 96 x 30m = 48h (2 days)
   concurrency: 2
   groups:
     - default

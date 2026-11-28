@@ -15,15 +15,22 @@ spec:
         pod: cloudflared
     spec:
       tolerations:
-        - key: dedicated
-          operator: Equal
-          value: rpi5
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
           effect: NoSchedule
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             nodeSelectorTerms:
               - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - beast
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
                   - key: kubernetes.io/hostname
                     operator: NotIn
                     values:

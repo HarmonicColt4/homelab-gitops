@@ -19,19 +19,27 @@ spec:
   enablePDB: true
   primaryUpdateStrategy: unsupervised
 
-  # One instance per worker node. `required` is deliberate: the per-app
-  # clusters used `preferred`, which silently put both replicas on hedy.
+  # One instance per available node. `required` pod anti-affinity is deliberate:
+  # the per-app clusters used `preferred`, which silently put both replicas on hedy.
+  # beast is hard-excluded; rpi5 is only a fallback.
   affinity:
     podAntiAffinityType: required
     tolerations:
-      - key: dedicated
-        operator: Equal
-        value: rpi5
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
         effect: NoSchedule
     nodeAffinity:
       requiredDuringSchedulingIgnoredDuringExecution:
         nodeSelectorTerms:
           - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values:
+                  - beast
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          preference:
+            matchExpressions:
               - key: kubernetes.io/hostname
                 operator: NotIn
                 values:

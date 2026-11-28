@@ -41,6 +41,8 @@ apiVersion: v1alpha1
 kind: KubeNodeConfig
 labels:
   node.longhorn.io/create-default-disk: config
+  node.kubernetes.io/exclude-from-external-load-balancers:
+    $patch: delete
 annotations:
   node.longhorn.io/default-disks-config: '[
     {
@@ -49,8 +51,6 @@ annotations:
     "storageReserved": 0
     }
     ]'
-taints:
-  dedicated: rpi5:NoSchedule
 ---
 apiVersion: v1alpha1
 kind: UserVolumeConfig

@@ -64,7 +64,7 @@ spec:
           - SYS_ADMIN
           - SYS_RESOURCE
     # The CNI must run on every node, including the tainted control plane
-    # (rpi5 carries dedicated=rpi5:NoSchedule).
+    # (rpi5 carries node-role.kubernetes.io/control-plane:NoSchedule).
     tolerations:
       - operator: Exists
     operator:

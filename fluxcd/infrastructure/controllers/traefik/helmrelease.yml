@@ -62,7 +62,6 @@ spec:
         allowExternalNameServices: true
         allowCrossNamespace: true
     tolerations:
-      - key: dedicated
-        operator: Equal
-        value: rpi5
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
         effect: NoSchedule

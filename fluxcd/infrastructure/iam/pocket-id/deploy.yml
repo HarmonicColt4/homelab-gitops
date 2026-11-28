@@ -18,9 +18,8 @@ spec:
         app: pocket-id
     spec:
       tolerations:
-        - key: dedicated
-          operator: Equal
-          value: rpi5
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
           effect: NoSchedule
       affinity:
         nodeAffinity:
@@ -30,8 +29,15 @@ spec:
                   - key: kubernetes.io/hostname
                     operator: NotIn
                     values:
-                      - rpi5
                       - beast
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - rpi5
       volumes:
         - name: data
           persistentVolumeClaim:

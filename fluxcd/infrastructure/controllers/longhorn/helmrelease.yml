@@ -35,7 +35,7 @@ spec:
       removeSnapshotsDuringFilesystemTrim: true
       replicaAutoBalance: best-effort
       nodeDrainPolicy: allow-if-replica-is-stopped
-      taintToleration: dedicated=rpi5:NoSchedule
+      taintToleration: node-role.kubernetes.io/control-plane:NoSchedule
     csi:
       attacherReplicaCount: 1
       provisionerReplicaCount: 1
@@ -44,34 +44,29 @@ spec:
     longhornUI:
       replicas: 1
       tolerations:
-        - key: dedicated
-          operator: Equal
-          value: rpi5
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
           effect: NoSchedule
     defaultBackupStore:
       backupTarget: s3://longhorn@garage/
       backupTargetCredentialSecret: garage
     longhornManager:
       tolerations:
-        - key: dedicated
-          operator: Equal
-          value: rpi5
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
           effect: NoSchedule
     longhornDriver:
       tolerations:
-        - key: dedicated
-          operator: Equal
-          value: rpi5
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
           effect: NoSchedule
     longhornGlobalManager:
       tolerations:
-        - key: dedicated
-          operator: Equal
-          value: rpi5
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
           effect: NoSchedule
     global:
       tolerations:
-        - key: dedicated
-          operator: Equal
-          value: rpi5
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
           effect: NoSchedule

@@ -4,7 +4,6 @@ kind: Kustomization
 
 resources:
   - cert-manager
-  - coredns
   - longhorn
   - traefik
   - cilium-lb.yml

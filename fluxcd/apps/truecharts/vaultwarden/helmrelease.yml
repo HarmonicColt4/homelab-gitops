@@ -40,9 +40,8 @@ spec:
         enabled: false
     podOptions:
       tolerations:
-        - key: dedicated
-          operator: Equal
-          value: rpi5
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
           effect: NoSchedule
   postRenderers:
     - kustomize:
@@ -60,5 +59,12 @@ spec:
                             - key: kubernetes.io/hostname
                               operator: NotIn
                               values:
-                                - rpi5
                                 - beast
+                    preferredDuringSchedulingIgnoredDuringExecution:
+                      - weight: 100
+                        preference:
+                          matchExpressions:
+                            - key: kubernetes.io/hostname
+                              operator: NotIn
+                              values:
+                                - rpi5

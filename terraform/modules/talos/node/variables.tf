@@ -52,6 +52,6 @@ variable "common_patches" {
 
 variable "controlplane_patches" {
   type        = list(string)
-  default     = ["common/allow-cp-worker.yml"]
+  default     = []
   description = "Patch files, relative to patches_dir, applied only to control plane nodes"
 }

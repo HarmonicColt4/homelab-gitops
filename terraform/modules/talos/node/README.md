@@ -10,15 +10,14 @@ Patches are applied in this order (later patches win):
 
 1. `common_patches` — applied to every node (default: `common/metrics.yml`).
 2. `controlplane_patches` — applied only when `machine_type = "controlplane"`
-   (default: `common/allow-cp-worker.yml`).
+   (default: `[]`).
 3. `<node_name>.yml` — the per-node patch.
 
 This mirrors the manual workflow documented in
 [`talos/clusters/home/README.md`](../../../../talos/clusters/home/README.md).
 
-> **Warning:** `common/allow-cp-worker.yml` removes the control-plane
-> `NoSchedule` taint. It is applied **only** to control plane nodes and never to
-> a worker.
+> Control-plane nodes keep the default `node-role.kubernetes.io/control-plane:NoSchedule` taint.
+> Workloads that need to run there must carry a matching toleration.
 
 ## Usage
 
@@ -51,7 +50,7 @@ module "talos_node" {
 | `patches_dir`          | Directory containing the patches            | `string`       | n/a                              |   yes    |
 | `node_name`            | Selects `<patches_dir>/<node_name>.yml`     | `string`       | n/a                              |   yes    |
 | `common_patches`       | Patches applied to every node               | `list(string)` | `["common/metrics.yml"]`         |    no    |
-| `controlplane_patches` | Patches applied only to control plane nodes | `list(string)` | `["common/allow-cp-worker.yml"]` |    no    |
+| `controlplane_patches` | Patches applied only to control plane nodes | `list(string)` | `[]`                             |    no    |
 
 ## Outputs
 

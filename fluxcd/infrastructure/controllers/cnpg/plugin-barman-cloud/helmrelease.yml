@@ -19,12 +19,11 @@ spec:
       interval: 1h
       version: 0.9.0
   values:
-    # Keep the plugin on the same node as the operator: the control plane is
-    # tainted and beast is reserved for other workloads.
+    # Keep the plugin near the operator: beast is reserved for other workloads,
+    # and rpi5 is only a fallback when both workers are unavailable.
     tolerations:
-      - key: dedicated
-        operator: Equal
-        value: rpi5
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
         effect: NoSchedule
     affinity:
       nodeAffinity:
@@ -34,5 +33,12 @@ spec:
                 - key: kubernetes.io/hostname
                   operator: NotIn
                   values:
-                    - rpi5
                     - beast
+        preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            preference:
+              matchExpressions:
+                - key: kubernetes.io/hostname
+                  operator: NotIn
+                  values:
+                    - rpi5

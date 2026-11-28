@@ -29,22 +29,23 @@ talosctl gen config --with-secrets secrets.yml $CLUSTER_NAME https://$ENDPOINT:6
 ## Control Plane
 
 The control plane patch set is [`patches/common/metrics.yml`](patches/common/metrics.yml),
-[`patches/cilium.yml`](patches/cilium.yml) and
-[`patches/common/allow-cp-worker.yml`](patches/common/allow-cp-worker.yml), then the per-node patch.
+[`patches/cilium.yml`](patches/cilium.yml) and the per-node patch.
 
 ```
-talosctl machineconfig patch configs/controlplane.yaml --patch @patches/common/metrics.yml --patch @patches/cilium.yml --patch @patches/common/allow-cp-worker.yml --patch @patches/<node>.yml --output configs/<node>.yml
+talosctl machineconfig patch configs/controlplane.yaml --patch @patches/common/metrics.yml --patch @patches/cilium.yml --patch @patches/<node>.yml --output configs/<node>.yml
 ```
 
-> **Warning:** [`patches/common/allow-cp-worker.yml`](patches/common/allow-cp-worker.yml) removes the
-> control-plane `NoSchedule` taint so the control plane can also run workloads. Apply it **only** to
-> control plane nodes (currently `rpi5`) — **never** to a worker node. A worker must not carry the
-> control-plane role.
+> Control-plane nodes keep the default `node-role.kubernetes.io/control-plane:NoSchedule` taint, so
+> workloads that need to run on `rpi5` must carry a matching toleration.
+>
+> [`patches/rpi5.yml`](patches/rpi5.yml) also removes the
+> `node.kubernetes.io/exclude-from-external-load-balancers` label so `rpi5` stays a valid
+> LoadBalancer endpoint when the workers are down.
 
 ## Worker
 
 The worker patch set is [`patches/common/metrics.yml`](patches/common/metrics.yml), then the per-node patch.
-It does **not** include `allow-cp-worker.yml` or `cilium.yml` (both are control-plane-only).
+It does **not** include `cilium.yml` (control-plane-only).
 
 ```
 talosctl machineconfig patch configs/worker.yaml --patch @patches/common/metrics.yml --patch @patches/<node>.yml --output configs/<node>.yml

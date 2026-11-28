@@ -7,7 +7,8 @@ This file provides guidance to agents working in this repository.
 GitOps configuration only: no application code, package manager or test suite.
 "Build" means render manifests; "test" means dry-run apply. The README is the
 user-facing overview; deep operational detail belongs in the workload's own
-`README.md`, next to its manifests under `fluxcd/`.
+`README.md`, next to its manifests under `fluxcd/`. The TrueNAS host is not a
+Flux workload, so its inventory lives in a section of the root README.
 
 ## Validate
 
@@ -19,7 +20,7 @@ kubectl apply --dry-run=client -f /tmp/out.yml
 - `<path>` is an app (`fluxcd/apps/<group>/<app>`, `fluxcd/apps/truecharts/<app>`) or a Flux path (`fluxcd/apps`, `fluxcd/infrastructure/controllers`, ...).
 - `--load-restrictor LoadRestrictionsNone` is required because `configurations:` references `fluxcd/kustomizeconfig.yml` from outside the built directory.
 - `fluxcd/cluster/` must **not** contain a `kustomization.yaml`; Flux auto-generates one from every YAML in that directory. `kustomize build fluxcd/cluster` therefore fails by design — never "fix" it by adding the file.
-- The `flux` and `terraform` CLIs live in `/home/linuxbrew/.linuxbrew/bin`, which is not on the default non-interactive `PATH`; call the absolute path or prepend it. `kubectl` is available. There is no Flux MCP server; `opencode.json` wires Gitea, Kubernetes and Talos MCP only.
+- The `flux`, `terraform` and `truenas-mcp` binaries live in `/home/linuxbrew/.linuxbrew/bin`, which is not on the default non-interactive `PATH`; call the absolute path or prepend it. `kubectl` is available. `opencode.json` wires Flux, Garage, Gitea, Kubernetes, Talos and TrueNAS MCP servers.
 - No linter/formatter config exists; match the surrounding YAML style.
 
 ## Non-obvious rules
@@ -40,7 +41,8 @@ kubectl apply --dry-run=client -f /tmp/out.yml
 - IngressRoutes: Traefik `websecure`, host `<name>.teamg.app`, no `tls:` block (wildcard cert). The name is usually the app (`mealie`, `sonarr`) but is sometimes abbreviated (`git` for Gitea, `nas` for TrueNAS, `id` for Pocket ID).
 - Use `strategy: Recreate` for any Deployment mounting a ReadWriteOnce volume (multi-attach deadlock).
 - A new app must be listed in its group kustomization (`fluxcd/apps/<group>/kustomization.yml`) and, for a new group, in `fluxcd/apps/kustomization.yml` — an app that is not listed is never reconciled.
-- Per-app operational docs live as `README.md` next to their manifests under `fluxcd/` (`fluxcd/**/<workload>/README.md`) and are linked from the root README guide list; keep deep operational detail there, not in the root README.
+- Per-app operational docs live as `README.md` next to their manifests under `fluxcd/` (`fluxcd/**/<workload>/README.md`) and are linked from the root README guide list; keep deep operational detail there, not in the root README. The TrueNAS host inventory is the exception: it lives in the root README because the NAS-managed apps have no manifests here.
+- TrueNAS is reached with `ssh ts` (`truenas.home.arpa`). The host and its Docker-backed Apps are managed by TrueNAS, not Flux; only the Traefik `ExternalName` service and IngressRoutes under `fluxcd/infrastructure/configs/traefik/` are GitOps-managed. The local `truenas` MCP server is write-capable; its API key is stored outside the repo at `~/.config/truenas/api-key` (mode `0600`, owner `gpenda`) and must never be committed.
 - TrueCharts values: fetch upstream before overriding — `charts/library/common/values.yaml` and `charts/stable/<chart>/values.yaml` from `trueforge-org/truecharts` (raw `master` branch).
 
 ## Talos / Terraform

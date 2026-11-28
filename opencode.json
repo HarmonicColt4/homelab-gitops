@@ -33,6 +33,15 @@
       "talos": {
         "type": "local",
         "command": ["npx", "-y", "talos-mcp"]
+      },
+      "truenas": {
+        "type": "local",
+        "command": ["/home/linuxbrew/.linuxbrew/bin/truenas-mcp"],
+        "environment": {
+          "TRUENAS_URL": "truenas.home.arpa",
+          "TRUENAS_API_USER": "gpenda",
+          "TRUENAS_API_KEY_FILE": "{env:HOME}/.config/truenas/api-key"
+        }
       }
     }
   }

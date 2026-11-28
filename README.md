@@ -36,6 +36,173 @@ Cluster `teamg`: control plane `rpi5`, workers `hedy` and `beast`, endpoint
 - Workloads live in their own namespaces; HelmReleases are created in
   `flux-system` and select the workload namespace with `targetNamespace`.
 
+## TrueNAS
+
+`truenas.home.arpa` (SSH alias `ts`, user `gpenda`) is external to Flux. TrueNAS
+owns the host and its Docker-backed Apps; this repository only owns the Traefik
+routing that exposes them, in
+[`fluxcd/infrastructure/configs/traefik/`](fluxcd/infrastructure/configs/traefik/).
+There are no manifests for the apps below — change them in the TrueNAS UI or
+over SSH with `midclt` (for example `ssh ts 'midclt call app.query'`). See
+[`garage-mcp`](fluxcd/apps/ai/mcp/garage/README.md) and
+[`opencloud`](fluxcd/apps/opencloud/README.md) for the apps that also run in the cluster.
+
+### System
+
+- TrueNAS SCALE **25.10.7** on Debian 12, kernel `6.12.105-production+truenas`,
+  hostname `truenas`, timezone `Pacific/Auckland`.
+- Boot environments on `boot-pool/ROOT`: `25.04.2.6`, `25.10.1`, `25.10.6`,
+  `25.10.7` (active). Keep the last 2–3 for rollback.
+- Services enabled: SMB (`cifs`), NFS, SSH. Disabled: FTP, iSCSI, SNMP, UPS,
+  NVMe-oF.
+- Local identity: `gpenda` uid/gid `3000` (FULL_ADMIN), `public` gid `3001`.
+  Apps run as uid/gid `568` (the unprivileged TrueNAS `apps` user), except
+  Gitea which runs as `1000`. There are no other local users above uid 1000.
+
+### Apps
+
+Seven TrueNAS Apps are installed; six are running. Versions are
+`chart_version (upstream_version)`.
+
+| App                | State   | Version                  | Ports                                        | Reached via                                     | uid:gid |
+| ------------------ | ------- | ------------------------ | -------------------------------------------- | ----------------------------------------------- | ------- |
+| `garage`           | RUNNING | 1.2.20 (v2.6.0)          | 30186 UI, 30187 RPC, 30188 S3, 30189 S3-web, 30190 admin | `garage.teamg.app` → 30186              | 568:568 |
+| `qbittorrent`      | RUNNING | 1.4.24 (5.3.1)           | 30024 web, 51413 TCP/UDP (BitTorrent)        | `qbit.teamg.app` → 30024                        | 568:568 |
+| `jellyfin`         | RUNNING | 1.3.26 (12.4)            | 30013 web, 30014 HTTPS, 7359/udp discovery   | `jellyfin.teamg.app` → 30013                    | 568:568 |
+| `gitea`            | RUNNING | 1.6.61 (28.4.0-rootless) | 30008 web, 30009 SSH                         | `git.teamg.app` → 30008; Git origin over 30009  | 1000:1000 |
+| `gitea-act-runner` | RUNNING | 1.2.23 (6.0.1)           | none (outbound only)                         | —                                               | 568:568 |
+| `netbootxyz`       | RUNNING | 1.3.18 (0.7.6-nbxyz28)   | 31010 HTTP, 31011 assets, host network       | —                                               | 568:568 |
+| `opencloud`        | STOPPED | 1.2.64 (9.2.0)           | 30259 web, 30268 metrics                     | `cloud.teamg.app` (k8s replacement)             | 568:568 |
+
+App-specific notes:
+
+- **`garage`** — S3-compatible object store plus web UI. The MCP uses the
+  **Admin API on 30190**, not the S3 port 30188 or UI port 30186. Config and
+  metadata are on the `fast` pool
+  (`/mnt/fast/app-volumes/garage/{config,meta,snapshots}`), bucket data on
+  `/mnt/media/apps/garage`. See [`garage-mcp`](fluxcd/apps/ai/mcp/garage/README.md).
+- **`qbittorrent`** — config on `/mnt/fast/app-volumes/qbittorent` (note the
+  misspelling in the actual path), downloads at `/mnt/media/downloads`, with
+  additional torrent directories under
+  `/mnt/media/{books,movies,shows}/torrents` and `/mnt/media/games`.
+- **`jellyfin`** — media from `/mnt/media/{anime,movies,shows}`; config and
+  transcode cache on `/mnt/fast/app-volumes/jellyfin`. The updater env has a
+  commented `# EXCLUDE_APPS=jellyfin` example for pinning it; it is not active.
+- **`gitea`** — rootless Gitea with a `postgres:18.7-trixie` sidecar. Config,
+  data and PostgreSQL data live under `/mnt/fast/app-volumes/gitea/`. This is
+  the Git origin for Flux, described under [Reconciliation](#reconciliation).
+- **`gitea-act-runner`** — Gitea Actions runner, no inbound ports; its `data`
+  directory is an ix-volume at
+  `/mnt/.ix-apps/app_mounts/gitea-act-runner/data`. It serves the workflows in
+  [`.gitea/`](.gitea/).
+- **`netbootxyz`** — PXE/netboot service using host networking; `assets` and
+  `config` are ix-volumes under `/mnt/.ix-apps/app_mounts/netbootxyz/`.
+- **`opencloud`** — installed but stopped. Its data (`/mnt/media/opencloud`)
+  was copied to the Kubernetes deployment; see
+  [`opencloud`](fluxcd/apps/opencloud/README.md).
+
+### Storage
+
+| Pool        | Size  | Allocated | Free  | Health |
+| ----------- | ----- | --------- | ----- | ------ |
+| `media`     | 50.9T | 20.9T     | 30.0T | ONLINE |
+| `backups`   | 16.4T | 5.19T     | 11.2T | ONLINE |
+| `fast`      | 472G  | 154G      | 318G  | ONLINE |
+| `boot-pool` | 118G  | 15.2G     | 103G  | ONLINE |
+
+Notable datasets:
+
+- `media/` — `books`, `movies`, `shows`, `anime`, `downloads`, `games`,
+  `archive` (incl. `football`), `immich`, `longhorn/production`, `opencloud`,
+  `apps/garage`.
+- `fast/app-volumes/` — app config/cache for `garage`, `gitea`, `jellyfin`,
+  `nextcloud`, `opencloud`, `qbittorent`; Docker images and `ix-apps` app mounts
+  also live on this pool.
+- `backups/important/` — `fast`, `media` (incl. `immich`, `longhorn`,
+  `opencloud`), `talos`; plus `backups/nextcloud`.
+
+### Shares
+
+NFS exports (all read-write, `maproot_user=root`, no host/network restrictions):
+
+| Path                             | Comment   |
+| -------------------------------- | --------- |
+| `/mnt/media/books`               | Books     |
+| `/mnt/media/immich`              | Immich    |
+| `/mnt/media/longhorn/production` | Longhorn  |
+| `/mnt/media/games`               | Games     |
+| `/mnt/media/downloads`           | Downloads |
+| `/mnt/media/archive`             | Archive   |
+| `/mnt/media/anime`               | Anime     |
+| `/mnt/media/movies`              | Movies    |
+| `/mnt/media/shows`               | TV Shows  |
+| `/mnt/media/archive/football`    | Football  |
+| `/mnt/fast/app-volumes/jellyfin` | —         |
+
+SMB shares: `Downloads`, `Games`, `Archive`, `Football` — respectively
+`/mnt/media/downloads`, `/mnt/media/games`, `/mnt/media/archive`,
+`/mnt/media/archive/football`.
+
+### Snapshots and replication
+
+Snapshot tasks run daily at 00:00 with naming schema `daily-%Y-%m-%d_%H-%M`:
+
+| Dataset           | Retention                                    | Recursive |
+| ----------------- | -------------------------------------------- | --------- |
+| `media/archive`   | 2 weeks, 3 months                            | yes       |
+| `media/immich`    | 2 weeks, 3 months                            | yes       |
+| `media/nextcloud` | 2 weeks                                      | yes       |
+| `media/opencloud` | 2 weeks (non-recursive), 3 months (recursive) | mixed     |
+| `media/longhorn`  | 2 weeks, 3 months                            | yes       |
+| `fast`            | 2 weeks, 3 months                            | yes       |
+
+Replication tasks (all enabled, PUSH):
+
+| Name               | Source                                                                            | Target               |
+| ------------------ | --------------------------------------------------------------------------------- | -------------------- |
+| `immich - remote`  | `media/immich`                                                                    | `storage/guy/immich` |
+| `Football Matches` | `media/archive/football`                                                          | `storage/guy/football` |
+| `Important`        | `media/archive`, `media/immich`, `media/opencloud`, `media/longhorn`, `fast`      | `backups/important`  |
+| `one off`          | `fast`, `media/apps`, `media/archive`, `media/immich`, `media/longhorn`, `media/opencloud` | `backups/important`  |
+
+### Scheduled maintenance
+
+- NAS-local root crons: SMART **SHORT** daily at 00:00 and SMART **LONG** weekly
+  on Mondays at 01:00, over four disks; `midclt call update.run` with reboot
+  every Tuesday at 02:00.
+- Kubernetes CronJob `truenas-auto-update` runs `30 2 * * 1-5` with per-host
+  overlays (`home`, `laval`); its encrypted env has a commented `EXCLUDE_APPS`
+  example. The NAS-local `update.run` cron and this CronJob are separate
+  update paths.
+
+### GitOps boundary
+
+Only the Traefik objects in
+[`fluxcd/infrastructure/configs/traefik/`](fluxcd/infrastructure/configs/traefik/)
+are GitOps-managed: an `ExternalName` service `truenas` → `truenas.home.arpa`
+and IngressRoutes `garage` (30186), `gitea` (`git.teamg.app` → 30008),
+`jellyfin` (30013), `qbit` (`qbit.teamg.app` → 30024) and `truenas`
+(`nas.teamg.app` → 443, the NAS UI). All use the `websecure` entryPoint with
+the wildcard cert and no `tls:` block.
+
+### MCP access
+
+`opencode.json` wires a local `truenas` MCP server using the official
+[`truenas/truenas-mcp`](https://github.com/truenas/truenas-mcp) binary at
+`/home/linuxbrew/.linuxbrew/bin/truenas-mcp`. It is **write-capable**: no
+`--read-only` flag or `TRUENAS_MCP_READ_ONLY` is set, so app lifecycle,
+snapshots, replication runs, updates and maintenance tools are available.
+Destructive tools return a preview plus a single-use confirmation token valid
+for five minutes; `--require-human-confirm` and `--deny-tools` can tighten this
+if needed.
+
+The API key is owned by `gpenda` (FULL_ADMIN), was minted over SSH with
+`midclt call api_key.create`, and is stored outside the repository at
+`~/.config/truenas/api-key` with mode `0600`. To rotate it: revoke the
+`opencode-mcp` key on the NAS, mint a new one, and overwrite that file. The
+WebSocket connection uses `wss://truenas.home.arpa/api/current` and verifies
+TLS against the system CA store (`CN=TeamG CA`), so no TLS override is needed.
+
 ## Applications
 
 | Group                                  | Contents                                                                         |

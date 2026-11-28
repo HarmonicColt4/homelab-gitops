@@ -19,10 +19,9 @@ that also reports the ingest and metadata-change services.
 ## Why a plain Deployment
 
 The TrueCharts `calibre-web` chart wraps the *stock* Calibre-Web image; CWNG
-is a fork image, and both image-update mechanisms in this repo only look at
-`deploy.yml`: Renovate (kubernetes manager) and the Gitea
-`upgrade-container-image` workflow. A tag pinned in a HelmRelease's values
-would be invisible to both, so the deployment is written by hand instead.
+is a fork image, and the image-update mechanism in this repo only looks at
+`deploy.yml`: Renovate (kubernetes manager). A tag pinned in a HelmRelease's
+values would be invisible to it, so the deployment is written by hand instead.
 Do not also create a TrueCharts `calibre-web` release: it would deploy a
 second instance into this namespace and collide.
 
@@ -114,9 +113,9 @@ Longhorn has `allowVolumeExpansion`, so this completes while the pod runs.
 
 ## Updates
 
-Renovate tracks the image tag in `deploy.yml` and the Gitea
-`upgrade-container-image` workflow opens upgrade PRs; CWNG ships frequent
-releases, so expect them. Release tags are `v<semver>` (e.g. `v4.1.74`).
+Renovate tracks the image tag in `deploy.yml` and opens upgrade PRs; CWNG
+ships frequent releases, so expect them. Release tags are `v<semver>`
+(e.g. `v4.1.74`).
 The startup probe gates the rollout on `/health`, which also checks the
 library database and both background services, so a broken release fails the
 pod before it is marked ready.

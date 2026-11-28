@@ -42,8 +42,7 @@ spec:
               mountPath: /config
       containers:
         - name: calibre-web
-          # Renovate tracks this tag (kubernetes manager, deploy.yml), and the
-          # Gitea upgrade-container-image workflow fires on this file.
+          # Renovate tracks this tag (kubernetes manager, deploy.yml).
           image: ghcr.io/new-usemame/calibre-web-nextgen:v4.1.76
           imagePullPolicy: IfNotPresent
           # The image starts as root and drops to PUID:PGID itself, so no

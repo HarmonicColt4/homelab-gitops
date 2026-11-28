@@ -1,3 +1,4 @@
+---
 name: Extract renovate dependency and version
 description: >-
   Parse a Renovate pull request title into its dependency name and target

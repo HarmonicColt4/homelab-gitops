@@ -11,7 +11,7 @@ workload:
         init-config:
           enabled: false
 
-forceConfigFromValues: true          
+forceConfigFromValues: true
 
 configmap:
   config:

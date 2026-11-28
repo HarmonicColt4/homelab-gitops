@@ -19,9 +19,11 @@ Cluster `teamg`: control plane `rpi5`, workers `hedy` and `beast`, endpoint
 | [`talos/`](talos)                | Talos machine configuration for the `home` cluster (extensions, patches, secrets).                      |
 | [`terraform/`](terraform)        | Talos schematic and node modules, plus the `talos-clusters/home` root module. Proxmox is no longer used; `beast` is bare metal. |
 | Per-app guides                   | Operational `README.md` files next to each workload's manifests under [`fluxcd/`](fluxcd).              |
-| [`.gitea/`](.gitea)              | Gitea Actions workflow and composite action for the container-image upgrade PRs.                        |
+| [`.gitea/`](.gitea)              | Gitea Actions workflows (YAML lint and container-image upgrades) plus a composite action.               |
 | [`renovate.json`](renovate.json) | Renovate configuration covering both Flux and Talos dependencies.                                       |
 | [`.sops.yaml`](.sops.yaml)       | SOPS/age creation rules for all encrypted content (`fluxcd/` and `talos/`).                             |
+| [`.yamllint.yml`](.yamllint.yml) | YAML lint rules; encrypted and generated YAML is excluded.                                             |
+| [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Pre-commit hook that runs yamllint on staged YAML files.                            |
 | [`AGENTS.md`](AGENTS.md)         | Working agreements for agents and contributors (validation commands, YAML rules, patch ordering).       |
 
 ## Reconciliation
@@ -241,6 +243,23 @@ Render a directory and dry-run the result before committing:
 kustomize build fluxcd/apps/<group>/<app> > /tmp/out.yml
 kubectl apply --dry-run=client -f /tmp/out.yml
 ```
+
+Lint all YAML with the rules in [`.yamllint.yml`](.yamllint.yml):
+
+```sh
+yamllint .
+```
+
+To run the same check automatically on staged files, install the
+[pre-commit](https://pre-commit.com) hook once:
+
+```sh
+pre-commit install
+pre-commit run --all-files
+```
+
+SOPS-encrypted `*.enc.yml` files are excluded from linting: re-encrypting them
+strips the required `---` document marker, and SOPS/Flux already parse them.
 
 ## Secrets
 

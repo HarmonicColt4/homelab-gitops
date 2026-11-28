@@ -1,0 +1,25 @@
+---
+extends: default
+
+ignore: |
+  .git/
+  .agents/
+  .flux-preview/
+  talos/clusters/*/configs/
+  **/*.enc.yml
+  **/secrets.yml
+
+rules:
+  # Manifests contain long URLs, image digests and base64 blobs.
+  line-length: disable
+  # The repo mixes indented and unindented sequences, and Talos configs use
+  # four-space indentation. Only require indentation to be internally consistent.
+  indentation:
+    spaces: consistent
+    indent-sequences: consistent
+    check-multi-line-strings: false
+  # Gitea Actions uses `on:` as a key; Talos and app configs use `off` as a
+  # plain string (e.g. HostnameConfig `auto: off`).
+  truthy:
+    check-keys: false
+    allowed-values: ["true", "false", "on", "off"]

@@ -115,13 +115,13 @@ spec:
             requests:
               cpu: "1"
               memory: 1Gi
-          # No securityContext override: this inherits the pod-level
-          # runAsUser/runAsGroup/fsGroup 1000, so the files it writes remain
-          # readable by the server.
-          #
-          # No activeDeadlineSeconds either: a cold pull of ~3 GB over the
-          # network legitimately takes minutes, and a deadline would turn a
-          # slow first start into a crash loop.
+      # No securityContext override: this inherits the pod-level
+      # runAsUser/runAsGroup/fsGroup 1000, so the files it writes remain
+      # readable by the server.
+      #
+      # No activeDeadlineSeconds either: a cold pull of ~3 GB over the
+      # network legitimately takes minutes, and a deadline would turn a
+      # slow first start into a crash loop.
       containers:
         - name: whisper
           # Floating tag: upstream publishes latest-cuda as a moving pointer.
@@ -145,10 +145,10 @@ spec:
               value: "-1"
             - name: ENABLE_UI
               value: "false"
-            # large-v3, not turbo: Russian WER is 3.8% vs 6.0% for turbo, and
-            # the target languages are English, French and Russian. The model
-            # is installed into the shared cache by the fetch-model init
-            # container above, which also fetches the card Speaches reads.
+          # large-v3, not turbo: Russian WER is 3.8% vs 6.0% for turbo, and
+          # the target languages are English, French and Russian. The model
+          # is installed into the shared cache by the fetch-model init
+          # container above, which also fetches the card Speaches reads.
           # API_KEY is the only secret. Speaches requires it on every endpoint
           # except /health, /docs and /openapi.json, so the IngressRoute is
           # keyed even though it is published.

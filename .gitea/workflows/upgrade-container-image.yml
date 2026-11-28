@@ -1,3 +1,4 @@
+---
 name: Upgrade container image
 on:
   pull_request:

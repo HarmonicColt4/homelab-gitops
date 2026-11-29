@@ -35,30 +35,30 @@ user group as the other app clients.
 | Provider id | `pocket-id` — must match the `pocket-id` segment in the callback URL                |
 | Credentials | SOPS-encrypted in `PAPERLESS_SOCIALACCOUNT_PROVIDERS` in the values Secret          |
 | Signups     | Both `PAPERLESS_SOCIAL_AUTO_SIGNUP` and `PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS` are `false` |
-| Break-glass | Password login at `/`, Django admin at `/admin/`, API tokens (used by `paperless-mcp`) |
+| Login page | Password form disabled; `PAPERLESS_REDIRECT_LOGIN_TO_SSO` sends users to Pocket ID |
+| Break-glass | Django admin at `/admin/`, API tokens (used by `paperless-mcp`) |
 
 `OAUTH_PKCE_ENABLED: true` is set in the provider JSON per the
 [Pocket ID guide](https://pocket-id.org/docs/client-examples/paperless-ngx);
 the guide does not ask for a PKCE toggle on the client itself. If the token
 exchange fails after rollout, enable PKCE on the client's General tab.
 
-### First-time link
+### Account link (done 2026-11-30)
 
-The existing `gpenda` superuser has the Pocket ID email, but allauth requires
-an explicit link. Do this while password login is still enabled:
+The existing `gpenda` superuser has the Pocket ID email, but allauth required
+an explicit link. This was done while password login was still enabled:
 
-1. Sign in at <https://paperless.teamg.app> with the local `gpenda` password
+1. Signed in at <https://paperless.teamg.app> with the local `gpenda` password
    (the `ADMIN_PASSWORD` in the `paperless-admin` Secret).
-2. Open **My Profile → Connect new social account → Pocket ID** and complete
-   the passkey flow. The profile should then list the Pocket ID social account.
-3. Sign out and sign in with Pocket ID to confirm.
+2. Opened **My Profile → Connect new social account → Pocket ID** and
+   completed the passkey flow; the profile lists the Pocket ID social account.
+3. Signed out and back in with Pocket ID to confirm.
 
-Do not enable `PAPERLESS_DISABLE_REGULAR_LOGIN` before the link exists: with
-signups off, an unlinked Pocket ID login is rejected. After the link is
-verified, setting `PAPERLESS_DISABLE_REGULAR_LOGIN` and
-`PAPERLESS_REDIRECT_LOGIN_TO_SSO` to `"true"` makes Pocket ID the only
-frontend login. That setting does not block the Django admin or API token
-authentication, so both remain available as break-glass.
+Keep that social account linked: with signups off and the password form
+disabled, an unlinked Pocket ID login is rejected. `PAPERLESS_DISABLE_REGULAR_LOGIN`
+and `PAPERLESS_REDIRECT_LOGIN_TO_SSO` are now `"true"`. They do not block the
+Django admin or API token authentication, so both remain available as
+break-glass.
 
 `PAPERLESS_SOCIAL_ACCOUNT_MFA_TRUSTED_AMR: phr` trusts Pocket ID's passkey MFA,
 so Paperless does not ask for a second factor the IdP already performed. Email

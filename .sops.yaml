@@ -23,8 +23,10 @@ creation_rules:
     mac_only_encrypted: true
 
   # TrueCharts apps - paperless-ngx secrets (must precede the generic truecharts rule)
+  # The OIDC provider JSON carries the Pocket ID client secret, so it is
+  # encrypted alongside the local admin password.
   - path_regex: ^fluxcd/apps/truecharts/paperless-ngx/.*\.yml$
-    encrypted_regex: ^ADMIN_PASSWORD$
+    encrypted_regex: ^(ADMIN_PASSWORD|PAPERLESS_SOCIALACCOUNT_PROVIDERS)$
     age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
     mac_only_encrypted: true
 

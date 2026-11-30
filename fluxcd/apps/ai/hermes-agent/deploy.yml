@@ -22,8 +22,8 @@ spec:
       labels:
         app: hermes-agent
     spec:
-      # The image is published for amd64 only. The arm64 node (rpi5) is tainted
-      # and reserved for cluster duties, so pin to amd64.
+      # Pin to amd64 deliberately: the desktop image is multi-arch, but the
+      # arm64 node (rpi5) is tainted and reserved for cluster duties.
       nodeSelector:
         kubernetes.io/arch: amd64
       # The agent never talks to the Kubernetes API.
@@ -46,10 +46,10 @@ spec:
           type: RuntimeDefault
       containers:
         - name: hermes-agent
-          # Renovate tracks this tag (kubernetes manager, deploy.yml). Tag only,
-          # not a digest: upstream publishes moving vX.Y.Z tags and does not
-          # guarantee digest stability across re-pushes.
-          image: nousresearch/hermes-agent:v0.23.3
+          # Renovate tracks this desktop tag (kubernetes manager, deploy.yml).
+          # Pin by tag only, not digest: renovate.json has no pinDigests and
+          # upstream re-pushes tags without guaranteeing digest stability.
+          image: nousresearch/hermes-agent:v0.23.3-desktop
           imagePullPolicy: IfNotPresent
           # Never override the entrypoint: the image's s6 init is what performs
           # the /opt/data chown and the privilege drop. These args are appended

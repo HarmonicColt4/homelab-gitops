@@ -10,7 +10,7 @@ dashboard, and it runs shell commands and browser automation as tools.
 | ---------- | ----------------------------------------------------------------------------- |
 | Manifests  | [`fluxcd/apps/ai/hermes-agent/`](.)                                           |
 | Workload   | `Deployment/hermes-agent`, 1 replica, `Recreate`, `kubernetes.io/arch: amd64` |
-| Image      | `nousresearch/hermes-agent:v0.23.2` (Renovate-tracked, tag only)              |
+| Image      | `nousresearch/hermes-agent` (desktop variant, Renovate-tracked, tag only)     |
 | Service    | `ai/hermes-agent`, ClusterIP `8642` (api) and `9119` (dashboard)              |
 | Edge       | `hermes-agent` IngressRoute, Traefik `websecure`, host `hermes.teamg.app`     |
 | Config     | ConfigMap `ai/hermes-agent-config` (`config.yaml`, mounted via `subPath`)     |
@@ -108,8 +108,8 @@ ports. Only `9119` is routed from outside the cluster.
 
 | Decision                                  | Rejected alternative                    | Why                                                                                                                                                                                                                                           |
 | ----------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `nodeSelector: kubernetes.io/arch: amd64` | Schedule anywhere, or pin a hostname    | The image is published for amd64 only. `rpi5` is arm64 _and_ tainted `node-role.kubernetes.io/control-plane:NoSchedule`, so it is excluded twice over. Add `kubernetes.io/hostname` only if `hedy`/`beast` contention appears; `Recreate` + RWO makes the move safe. |
-| Tag only, no digest                       | Pin `image@sha256:...`                  | `renovate.json` has no `pinDigests`, so a digest pin would silently freeze the app. Upstream publishes moving `vX.Y.Z` tags.                                                                                                                  |
+| `nodeSelector: kubernetes.io/arch: amd64` | Schedule anywhere, or pin a hostname    | Pin to amd64 deliberately: the desktop image is multi-arch, but `rpi5` is arm64 _and_ tainted `node-role.kubernetes.io/control-plane:NoSchedule`, so it is excluded twice over. Add `kubernetes.io/hostname` only if `hedy`/`beast` contention appears; `Recreate` + RWO makes the move safe. |
+| Tag only, no digest                       | Pin `image@sha256:...`                  | `renovate.json` has no `pinDigests`, so a digest pin would silently freeze the app. Upstream re-pushes `-desktop` tags without digest stability.                                                                                                                  |
 | Root container with five capabilities     | `runAsNonRoot: true`                    | The s6 entrypoint must chown `/opt/data` to `HERMES_UID:HERMES_GID` (10000) and then drop to that user. It cannot chown as non-root.                                                                                                          |
 | No `fsGroup`                              | `fsGroup: 10000`                        | The image owns the chown. `fsGroup` would make the kubelet recursively rewrite ownership of a growing volume on every mount.                                                                                                                  |
 | `strategy: Recreate`                      | `RollingUpdate`                         | The RWO volume cannot be attached by two pods; a rolling update would deadlock on a multi-attach.                                                                                                                                             |
@@ -424,7 +424,7 @@ automerge and enforces a 7-day `minimumReleaseAge`, because this is a stateful
 single-replica agent.
 
 The image is pinned by tag only. `renovate.json` has no `pinDigests`, so adding a
-digest would silently freeze the app. Never use `stable`, `latest` or `main`.
+digest would silently freeze the app. Stay on the pinned `-desktop` variant; never use `latest-desktop`, `stable-desktop`, `canary-desktop` or `main`.
 
 ## Current status
 
@@ -436,7 +436,7 @@ Verified on 2026-11-18, revision `3cc1383b`:
 - `GET /health` returns:
 
   ```json
-  { "status": "ok", "platform": "hermes-agent", "version": "0.23.2" }
+  { "status": "ok", "platform": "hermes-agent", "version": "…" }
   ```
 
 - A real completion through the gateway reached llama.cpp and returned

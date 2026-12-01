@@ -22,6 +22,21 @@
           "Authorization": "Basic {env:GARAGE_MCP_BASIC_AUTH}"
         }
       },
+      "infisical": {
+        "type": "local",
+        "command": [
+          "npx",
+          "-y",
+          "@infisical/mcp"
+        ],
+        "environment": {
+          "INFISICAL_AUTH_METHOD": "universal-auth",
+          "INFISICAL_UNIVERSAL_AUTH_CLIENT_ID": "{env:INFISICAL_UNIVERSAL_AUTH_CLIENT_ID}",
+          "INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET": "{env:INFISICAL_UNIVERSAL_AUTH_CLIENT_SECRET}",
+          "INFISICAL_ENABLED_TOOLS": "all",
+          "INFISICAL_MASK_SECRET_VALUES": "false"
+        }
+      },
       "kubernetes": {
         "type": "remote",
         "url": "https://k8s-mcp.teamg.app/mcp"
@@ -40,7 +55,7 @@
           "/home/linuxbrew/.linuxbrew/bin/truenas-mcp"
         ],
         "environment": {
-          "TRUENAS_URL": "10.25.25.10",
+          "TRUENAS_URL": "truenas.essome.internal",
           "TRUENAS_API_USER": "gpenda",
           "TRUENAS_API_KEY_FILE": "{env:HOME}/.config/truenas/api-key"
         }

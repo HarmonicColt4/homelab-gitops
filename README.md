@@ -202,12 +202,12 @@ The API key is owned by `gpenda` (FULL_ADMIN), was minted over SSH with
 `midclt call api_key.create`, and is stored outside the repository at
 `~/.config/truenas/api-key` with mode `0600`. To rotate it: revoke the
 `opencode-mcp` key on the NAS, mint a new one, and overwrite that file. The
-WebSocket connection uses `wss://10.25.25.10/api/current` and verifies TLS
-against the system CA store (`CN=TeamG CA`), so no TLS override is needed. The
-IP is a deliberate stopgap: the TrueNAS UI certificate (issued by the TeamG CA
-via Infisical; SANs `truenas`, `truenas.home.arpa`, `10.25.25.10`) does not
-cover `truenas.essome.internal`. Once that SAN is added to a re-issued
-certificate, switch `TRUENAS_URL` back to the hostname.
+WebSocket connection uses `wss://truenas.essome.internal/api/current` and
+verifies TLS against the system CA store (`CN=TeamG CA`), so no TLS override
+is needed. The UI certificate is issued by the TeamG CA via Infisical (SANs
+`truenas`, `truenas.essome.internal`, `10.25.25.10`); to renew it, create a
+CSR on the NAS and have Infisical sign it so the private key never leaves the
+NAS.
 
 ## Applications
 

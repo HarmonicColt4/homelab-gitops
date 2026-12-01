@@ -2,7 +2,7 @@
 
 OpenCloud runs as a single all-in-one container in the `opencloud` namespace and
 is exposed at <https://cloud.teamg.app>. It used to run as a TrueNAS app on
-`truenas.home.arpa:30259`; this deployment replaced it.
+`truenas.essome.internal:30259`; this deployment replaced it.
 
 | Item      | Value                                                              |
 | --------- | ------------------------------------------------------------------ |

@@ -29,7 +29,7 @@ variable "cluster_name" {
 variable "cluster_endpoint" {
   type        = string
   description = "Talos cluster endpoint"
-  default     = "https://k8s.home.arpa:6443"
+  default     = "https://k8s.essome.internal:6443"
 }
 
 variable "node_name" {

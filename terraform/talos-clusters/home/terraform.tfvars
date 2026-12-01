@@ -5,7 +5,7 @@ talos_schematic_file = "../../../talos/clusters/home/extensions/beast.yml"
 
 # Cluster identity and node being configured.
 cluster_name     = "teamg"
-cluster_endpoint = "https://k8s.home.arpa:6443"
+cluster_endpoint = "https://k8s.essome.internal:6443"
 node_name        = "beast"
 machine_type     = "worker"
 

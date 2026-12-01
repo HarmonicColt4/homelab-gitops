@@ -11,7 +11,7 @@ spec:
   retentionPolicy: 30d
   configuration:
     destinationPath: s3://shared-db
-    endpointURL: http://truenas.home.arpa:30188
+    endpointURL: http://truenas.essome.internal:30188
     s3Credentials:
       accessKeyId:
         name: shared-db-garage

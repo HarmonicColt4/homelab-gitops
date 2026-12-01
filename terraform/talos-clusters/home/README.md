@@ -22,7 +22,7 @@ via environment variables so no secrets are committed. Export them before runnin
 
 ```sh
 # API endpoint (Proxmox VE web UI)
-export PROXMOX_VE_ENDPOINT="https://pve.home.arpa:8006/"
+export PROXMOX_VE_ENDPOINT="https://pve.essome.internal:8006/"
 
 # API token (preferred) — format: user@realm!token-id=secret
 export PROXMOX_VE_API_TOKEN="terraform@pve!provider=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"

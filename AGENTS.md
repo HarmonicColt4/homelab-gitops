@@ -44,13 +44,13 @@ yamllint .
 - Use `strategy: Recreate` for any Deployment mounting a ReadWriteOnce volume (multi-attach deadlock).
 - A new app must be listed in its group kustomization (`fluxcd/apps/<group>/kustomization.yml`) and, for a new group, in `fluxcd/apps/kustomization.yml` — an app that is not listed is never reconciled.
 - Per-app operational docs live as `README.md` next to their manifests under `fluxcd/` (`fluxcd/**/<workload>/README.md`) and are linked from the root README guide list; keep deep operational detail there, not in the root README. The TrueNAS host inventory is the exception: it lives in the root README because the NAS-managed apps have no manifests here.
-- TrueNAS is reached with `ssh ts` (`truenas.home.arpa`). The host and its Docker-backed Apps are managed by TrueNAS, not Flux; only the Traefik `ExternalName` service and IngressRoutes under `fluxcd/infrastructure/configs/traefik/` are GitOps-managed. The local `truenas` MCP server is write-capable; its API key is stored outside the repo at `~/.config/truenas/api-key` (mode `0600`, owner `gpenda`) and must never be committed.
+- TrueNAS is reached with `ssh ts` (`truenas.essome.internal`). The host and its Docker-backed Apps are managed by TrueNAS, not Flux; only the Traefik `ExternalName` service and IngressRoutes under `fluxcd/infrastructure/configs/traefik/` are GitOps-managed. The local `truenas` MCP server is write-capable; its API key is stored outside the repo at `~/.config/truenas/api-key` (mode `0600`, owner `gpenda`) and must never be committed.
 - The local `unifi` MCP server talks to the UniFi OS Server console directly at `https://10.25.25.4` (self-signed certificate pinned via `UNIFI_TLS_FINGERPRINT` in `opencode.json`). It is write-capable, including deletes; its API key is stored outside the repo at `~/.config/unifi/api-key` (mode `0600`, owner `gpenda`) and must never be committed.
 - TrueCharts values: fetch upstream before overriding — `charts/library/common/values.yaml` and `charts/stable/<chart>/values.yaml` from `trueforge-org/truecharts` (raw `master` branch).
 
 ## Talos / Terraform
 
-- Cluster `teamg`: control plane `rpi5`, workers `hedy` and `beast`, endpoint `k8s.home.arpa`.
+- Cluster `teamg`: control plane `rpi5`, workers `hedy` and `beast`, endpoint `k8s.essome.internal`.
 - Manual node workflow is in `talos/clusters/home/README.md`: patch `configs/{controlplane,worker}.yaml`, then `talosctl apply-config --insecure`. `patches/cilium.yml` is control-plane-only — never apply it to a worker.
 - `talos/clusters/home/patches/rpi5.yml` also clears `node.kubernetes.io/exclude-from-external-load-balancers` so the control plane remains a LoadBalancer endpoint if the workers are down. Keep that deletion in the per-node patch — do not move it back to a shared control-plane patch.
 - Terraform patch order (later wins): `common_patches` → `controlplane_patches` → `<node>.yml`.

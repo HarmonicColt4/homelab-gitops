@@ -11,7 +11,7 @@ spec:
     branch: main
   secretRef:
     name: flux-system
-  url: ssh://git@truenas.home.arpa:30009/gpenda/homelab-gitops.git
+  url: ssh://git@truenas.essome.internal:30009/gpenda/homelab-gitops.git
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization

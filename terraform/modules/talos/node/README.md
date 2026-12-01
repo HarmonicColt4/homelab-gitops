@@ -26,7 +26,7 @@ module "talos_node" {
   source = "../../modules/talos/node"
 
   cluster_name       = "teamg"
-  cluster_endpoint   = "https://k8s.home.arpa:6443"
+  cluster_endpoint   = "https://k8s.essome.internal:6443"
   machine_type       = "controlplane"
   talos_secrets_file = "${path.root}/../../../talos/clusters/home/secrets.yml"
   talos_version      = "v1.14.2"

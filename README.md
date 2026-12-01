@@ -9,7 +9,7 @@ application code, package manager or test suite — "build" means render manifes
 and "test" means dry-run apply.
 
 Cluster `teamg`: control plane `rpi5`, workers `hedy` and `beast`, endpoint
-`k8s.home.arpa`.
+`k8s.essome.internal`.
 
 ## Layout
 
@@ -29,7 +29,7 @@ Cluster `teamg`: control plane `rpi5`, workers `hedy` and `beast`, endpoint
 ## Reconciliation
 
 - The Flux `GitRepository` `flux-system` points at this repository
-  (`ssh://git@truenas.home.arpa:30009/gpenda/homelab-gitops.git`, branch `main`,
+  (`ssh://git@truenas.essome.internal:30009/gpenda/homelab-gitops.git`, branch `main`,
   1h interval), and the `flux-system` Kustomization reconciles from
   [`fluxcd/cluster`](fluxcd/cluster).
 - [`apps.yml`](fluxcd/cluster/apps.yml) declares `apps` (path `./fluxcd/apps`)
@@ -40,7 +40,7 @@ Cluster `teamg`: control plane `rpi5`, workers `hedy` and `beast`, endpoint
 
 ## TrueNAS
 
-`truenas.home.arpa` (SSH alias `ts`, user `gpenda`) is external to Flux. TrueNAS
+`truenas.essome.internal` (SSH alias `ts`, user `gpenda`) is external to Flux. TrueNAS
 owns the host and its Docker-backed Apps; this repository only owns the Traefik
 routing that exposes them, in
 [`fluxcd/infrastructure/configs/traefik/`](fluxcd/infrastructure/configs/traefik/).
@@ -181,7 +181,7 @@ Replication tasks (all enabled, PUSH):
 
 Only the Traefik objects in
 [`fluxcd/infrastructure/configs/traefik/`](fluxcd/infrastructure/configs/traefik/)
-are GitOps-managed: an `ExternalName` service `truenas` → `truenas.home.arpa`
+are GitOps-managed: an `ExternalName` service `truenas` → `truenas.essome.internal`
 and IngressRoutes `garage` (30186), `gitea` (`git.teamg.app` → 30008),
 `jellyfin` (30013), `qbit` (`qbit.teamg.app` → 30024) and `truenas`
 (`nas.teamg.app` → 443, the NAS UI). All use the `websecure` entryPoint with
@@ -202,8 +202,12 @@ The API key is owned by `gpenda` (FULL_ADMIN), was minted over SSH with
 `midclt call api_key.create`, and is stored outside the repository at
 `~/.config/truenas/api-key` with mode `0600`. To rotate it: revoke the
 `opencode-mcp` key on the NAS, mint a new one, and overwrite that file. The
-WebSocket connection uses `wss://truenas.home.arpa/api/current` and verifies
-TLS against the system CA store (`CN=TeamG CA`), so no TLS override is needed.
+WebSocket connection uses `wss://10.25.25.10/api/current` and verifies TLS
+against the system CA store (`CN=TeamG CA`), so no TLS override is needed. The
+IP is a deliberate stopgap: the TrueNAS UI certificate (issued by the TeamG CA
+via Infisical; SANs `truenas`, `truenas.home.arpa`, `10.25.25.10`) does not
+cover `truenas.essome.internal`. Once that SAN is added to a re-issued
+certificate, switch `TRUENAS_URL` back to the hostname.
 
 ## Applications
 

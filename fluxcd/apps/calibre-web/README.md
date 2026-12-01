@@ -11,7 +11,7 @@ that also reports the ingest and metadata-change services.
 | Manifests | `fluxcd/apps/calibre-web/`                                                   |
 | Image     | `ghcr.io/new-usemame/calibre-web-nextgen:v4.1.74`                            |
 | Config    | PVC `calibre-web/calibre-web-config`, 1Gi on `longhorn`, mounted at `/config` |
-| Library   | NFS `truenas.home.arpa:/mnt/media/books/library`, mounted at `/calibre-library` |
+| Library   | NFS `truenas.essome.internal:/mnt/media/books/library`, mounted at `/calibre-library` |
 | Ingest    | PVC `calibre-web/calibre-web-ingest`, 1Gi on `longhorn`, mounted at `/cwa-book-ingest` |
 | Edge      | IngressRoute `calibre-web`, Traefik `websecure`, `books.teamg.app`           |
 | Run as    | uid/gid `568` (the TrueNAS `apps` user)                                      |
@@ -55,7 +55,7 @@ If the pod fails to mount the share (`MountVolume` events), add
 
 ```yaml
 nfs:
-  server: truenas.home.arpa
+  server: truenas.essome.internal
   path: /mnt/media/books/library
   mountOptions:
     - nfsvers=3

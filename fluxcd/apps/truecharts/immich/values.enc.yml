@@ -2,32 +2,32 @@ persistence:
   library:
     type: nfs
     path: /mnt/media/immich/library
-    server: truenas.home.arpa
+    server: truenas.essome.internal
   uploads:
     type: nfs
     path: /mnt/media/immich/upload
-    server: truenas.home.arpa
+    server: truenas.essome.internal
   backups:
     type: nfs
     path: /mnt/media/immich/backups
-    server: truenas.home.arpa
+    server: truenas.essome.internal
   thumbs:
     type: nfs
     path: /mnt/media/immich/thumbs
-    server: truenas.home.arpa
+    server: truenas.essome.internal
   profile:
     type: nfs
     path: /mnt/media/immich/profile
-    server: truenas.home.arpa
+    server: truenas.essome.internal
   video:
     type: nfs
     path: /mnt/media/immich/encoded-video
-    server: truenas.home.arpa
+    server: truenas.essome.internal
   archive:
     enabled: true
     type: nfs
     path: /mnt/media/archive
-    server: truenas.home.arpa
+    server: truenas.essome.internal
     mountPath: /archive
     readOnly: true
     targetSelector:
@@ -41,7 +41,7 @@ global:
 credentials:
   garage:
     type: s3
-    url: http://truenas.home.arpa:30188
+    url: http://truenas.essome.internal:30188
     bucket: immich
 dependencies:
   postgresql:

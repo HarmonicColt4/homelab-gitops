@@ -40,7 +40,7 @@
           "/home/linuxbrew/.linuxbrew/bin/truenas-mcp"
         ],
         "environment": {
-          "TRUENAS_URL": "truenas.home.arpa",
+          "TRUENAS_URL": "10.25.25.10",
           "TRUENAS_API_USER": "gpenda",
           "TRUENAS_API_KEY_FILE": "{env:HOME}/.config/truenas/api-key"
         }

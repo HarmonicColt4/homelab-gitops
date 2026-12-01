@@ -5,7 +5,7 @@ exposes the [Garage](https://garagehq.deuxfleurs.fr/) **Admin API** (port 3903
 inside Garage) as MCP tools: cluster status, buckets, access keys and bucket/key
 permissions. It is served at <https://garage-mcp.teamg.app/mcp> over
 Streamable HTTP. Garage itself is not a Kubernetes app here — it runs on
-TrueNAS and is reached at `truenas.home.arpa:30190` for the Admin API
+TrueNAS and is reached at `truenas.essome.internal:30190` for the Admin API
 (the S3 API is on `30188` and the web UI on `30186`).
 
 | Item       | Value                                                                            |

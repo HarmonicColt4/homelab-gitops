@@ -104,7 +104,7 @@ spec:
             claimName: calibre-web-config
         - name: library
           nfs:
-            server: truenas.home.arpa
+            server: truenas.essome.internal
             path: /mnt/media/books/library
         - name: ingest
           persistentVolumeClaim:

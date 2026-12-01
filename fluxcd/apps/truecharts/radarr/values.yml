@@ -6,5 +6,5 @@ persistence:
     enabled: true
     type: nfs
     path: /mnt/media/movies
-    server: truenas.home.arpa
+    server: truenas.essome.internal
     mountPath: /mnt/media/movies

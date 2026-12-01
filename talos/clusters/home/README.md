@@ -6,11 +6,11 @@ One control plane node and two worker nodes:
 - `hedy` — worker
 - `beast` — worker
 
-**Endpoint**: `k8s.home.arpa`
+**Endpoint**: `k8s.essome.internal`
 **Cluster Name**: `teamg`
 
 ```
-export ENDPOINT="k8s.home.arpa"
+export ENDPOINT="k8s.essome.internal"
 export CLUSTER_NAME="teamg"
 ```
 

@@ -22,25 +22,41 @@
           "Authorization": "Basic {env:GARAGE_MCP_BASIC_AUTH}"
         }
       },
-      "gitea": {
-        "type": "remote",
-        "url": "https://gitea-mcp.teamg.app/mcp"
-      },
       "kubernetes": {
         "type": "remote",
         "url": "https://k8s-mcp.teamg.app/mcp"
       },
       "talos": {
         "type": "local",
-        "command": ["npx", "-y", "talos-mcp"]
+        "command": [
+          "npx",
+          "-y",
+          "talos-mcp"
+        ]
       },
       "truenas": {
         "type": "local",
-        "command": ["/home/linuxbrew/.linuxbrew/bin/truenas-mcp"],
+        "command": [
+          "/home/linuxbrew/.linuxbrew/bin/truenas-mcp"
+        ],
         "environment": {
           "TRUENAS_URL": "truenas.home.arpa",
           "TRUENAS_API_USER": "gpenda",
           "TRUENAS_API_KEY_FILE": "{env:HOME}/.config/truenas/api-key"
+        }
+      },
+      "unifi": {
+        "type": "local",
+        "command": [
+          "/home/linuxbrew/.linuxbrew/bin/unifi-mcp"
+        ],
+        "environment": {
+          "UNIFI_URL": "https://10.25.25.4",
+          "UNIFI_API_KEY_FILE": "{env:HOME}/.config/unifi/api-key",
+          "UNIFI_TLS_FINGERPRINT": "DA:CD:34:5D:10:BC:90:22:09:8E:2E:C6:68:0F:2F:EA:F5:79:31:16:9D:15:B6:7E:C5:0C:07:05:5E:F9:5D:42",
+          "UNIFI_ALLOW_WRITES": "true",
+          "UNIFI_ALLOW_DELETES": "true",
+          "UNIFI_AUDIT_LOG": "{env:HOME}/.config/unifi/audit.jsonl"
         }
       }
     }

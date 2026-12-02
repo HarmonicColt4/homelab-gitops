@@ -11,7 +11,7 @@ Terraform root module that provisions the Talos Linux VM for the `home` cluster 
 
 ## Prerequisites
 
-- Terraform `1.17.2`
+- Terraform `1.17.3`
 - A `garage` AWS profile for the S3 state backend (see [`version.tf`](version.tf))
 - Proxmox VE API credentials (see below)
 

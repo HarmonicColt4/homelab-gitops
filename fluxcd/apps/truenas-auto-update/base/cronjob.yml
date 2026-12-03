@@ -6,6 +6,7 @@ metadata:
   namespace: truenas
 spec:
   schedule: "30 2 * * 1-5"
+  suspend: true
   jobTemplate:
     spec:
       template:

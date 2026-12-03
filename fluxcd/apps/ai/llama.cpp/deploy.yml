@@ -20,7 +20,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: llama-server
-          image: ghcr.io/anbeeld/beellama.cpp:server-cuda13-v0.5.0@sha256:64411ab725f62dfeb9da6d70ac3605bb99b2c52e0f8b043c1f1d84e650f845cd
+          image: ghcr.io/anbeeld/beellama.cpp:server-cuda13-v0.5.1@sha256:bd0a50ffa681a6a573a28c148472173c5f9b613d38948a3083c777d5f75368fb
           args:
             - --models-preset
             - /config/models-preset.ini

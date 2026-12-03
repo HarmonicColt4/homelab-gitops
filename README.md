@@ -169,10 +169,10 @@ Replication tasks (all enabled, PUSH):
 
 ### Scheduled maintenance
 
-- NAS-local root crons: SMART **SHORT** daily at 00:00 and SMART **LONG** weekly
-  on Mondays at 01:00, over four disks. The `midclt call update.run` system
-  auto-update cron has been deleted, so nothing schedules TrueNAS updates on
-  the host itself.
+- NAS-local root crons: SMART **SHORT** weekly on Sundays at 00:00 and SMART
+  **LONG** monthly on the 1st at 01:00, over four disks. The `midclt call
+  update.run` system auto-update cron has been deleted, so nothing schedules
+  TrueNAS updates on the host itself.
 - Kubernetes CronJobs `truenas-auto-update-home` and `truenas-auto-update-laval`
   run `30 2 * * 1-5` with per-host overlays and are the only update path; both
   are currently **suspended** (`suspend: true` in the base manifest). The

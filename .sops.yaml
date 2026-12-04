@@ -197,12 +197,13 @@ creation_rules:
   # Whisper ASR key the STT config references as ${WHISPER_API_KEY}, and one
   # client token per MCP server the managed config authenticates to
   # (${LINKEDIN_MCP_TOKEN}, ${ACTUAL_MCP_TOKEN}, ${WGER_MCP_TOKEN},
-  # ${PAPERLESS_MCP_TOKEN}, ${TANDOOR_MCP_TOKEN}). Every key the app consumes
-  # must be listed here: an unlisted key is written to disk in plaintext and
-  # committed as-is.
+  # ${PAPERLESS_MCP_TOKEN}, ${TANDOOR_MCP_TOKEN}), plus the OpenCode Go API key
+  # the model provider reads as ${OPENCODE_GO_API_KEY}. Every key the app
+  # consumes must be listed here: an unlisted key is written to disk in
+  # plaintext and committed as-is.
   - path_regex: ^fluxcd/apps/ai/hermes-agent/secrets/.*\.env$
     # Pocket-ID issues a public PKCE client, so there is no client secret.
-    encrypted_regex: (API_SERVER_KEY|HERMES_DASHBOARD_OIDC_CLIENT_ID|WHISPER_API_KEY|LINKEDIN_MCP_TOKEN|ACTUAL_MCP_TOKEN|WGER_MCP_TOKEN|PAPERLESS_MCP_TOKEN|TANDOOR_MCP_TOKEN)
+    encrypted_regex: (API_SERVER_KEY|HERMES_DASHBOARD_OIDC_CLIENT_ID|WHISPER_API_KEY|LINKEDIN_MCP_TOKEN|ACTUAL_MCP_TOKEN|WGER_MCP_TOKEN|PAPERLESS_MCP_TOKEN|TANDOOR_MCP_TOKEN|OPENCODE_GO_API_KEY)
     age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
     mac_only_encrypted: true
 

@@ -149,6 +149,11 @@ spec:
                 secretKeyRef:
                   name: hermes-agent-secret
                   key: TANDOOR_MCP_TOKEN
+            - name: OPENCODE_GO_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-agent-secret
+                  key: OPENCODE_GO_API_KEY
           ports:
             - name: api
               containerPort: 8642

@@ -16,7 +16,7 @@ dashboard, and it runs shell commands and browser automation as tools.
 | Config     | ConfigMap `ai/hermes-agent-config` (`config.yaml`, mounted via `subPath`)     |
 | Secrets    | Secret `ai/hermes-agent-secret` (`API_SERVER_KEY`, OIDC client, SOPS)         |
 | Storage    | PVC `ai/hermes-agent-data`, 10Gi `longhorn`, ReadWriteOnce                    |
-| Model      | Not pinned — chosen in the dashboard or `/opt/data/config.yaml`               |
+| Model      | Not pinned — dashboard or `/opt/data/config.yaml`; `opencode-go` is listed |
 | Auth       | Pocket-ID OIDC at `https://id.teamg.app`                                      |
 | Scheduling | `kubernetes.io/arch: amd64`; currently on `beast`                             |
 
@@ -46,11 +46,20 @@ any of the three.
    ID. If it is missing or stale, the dashboard fails closed at startup rather
    than falling back to an unauthenticated mode.
 
-2. **Confirm the model credentials.** The managed config no longer pins a model
-   or provider, so the model comes from `/opt/data/config.yaml` on the PVC (the
-   dashboard writes there). If it points at OpenRouter, the pod needs
-   `OPENROUTER_API_KEY` in `/opt/data/.env`. The local llama.cpp Service
-   (`llama-cpp:8080`) and its `gemma4-12b-mtp` preset need no key.
+2. **Pick the model.** The managed config still pins no `model.*`, so the model
+   comes from `/opt/data/config.yaml` on the PVC (the dashboard writes there).
+   `opencode-go` is available because [`secrets/enc.env`](secrets/enc.env) holds
+   `OPENCODE_GO_API_KEY` and [`deploy.yml`](deploy.yml) exports it; select
+   OpenCode Go and a model such as `deepseek-v4.1-flash` in the dashboard once.
+   OpenRouter needs `OPENROUTER_API_KEY` in `/opt/data/.env` instead, and the
+   local llama.cpp Service (`llama-cpp:8080`) with its `gemma4-12b-mtp` preset
+   needs no key.
+
+   The Go key is created in the [Console](https://opencode.ai/console) under
+   **Account → Personal API keys** (workspace `Personal`, permissions *Models
+   only*). It bills to the existing Go subscription and is shown once. To
+   rotate it, revoke the old key in the Console, then replace the value in
+   `secrets/enc.env` with `sops` and reconcile.
 
 3. **Accept the terminal warning.** Hermes logs that `terminal.backend: local`
    is unsandboxed while the API binds `0.0.0.0`. This is accepted: the API is
@@ -83,6 +92,7 @@ flowchart LR
   end
 
   gw -->|"OIDC"| pid["Pocket-ID id.teamg.app"]
+  gw -->|"/v1"| ocgo["OpenCode Go opencode.ai"]
   gw -->|"/v1"| llama["llama.cpp :8080"]
   gw -->|"read/write"| pvc[("PVC hermes-agent-data 10Gi")]
   gw -->|"outbound"| msg["Telegram, Discord, Slack, Matrix, email"]
@@ -115,6 +125,7 @@ ports. Only `9119` is routed from outside the cluster.
 | `strategy: Recreate`                      | `RollingUpdate`                         | The RWO volume cannot be attached by two pods; a rolling update would deadlock on a multi-attach.                                                                                                                                             |
 | Longhorn RWO volume                       | NFS/SMB, or `hostPath`                  | SQLite in WAL mode needs real POSIX locking and `fsync`. Longhorn provides a block-backed filesystem and automatic backups.                                                                                                                   |
 | Pocket-ID OIDC                            | Basic auth                              | Hermes fails closed when bound non-loopback without an auth provider. Basic auth is one shared string with no MFA on a publicly resolvable hostname.                                                                                          |
+| Go key in SOPS, model on the PVC          | Pin `model.provider` in the managed config | The subscription is the only credential Git needs to hold; the model stays a dashboard choice, so switching between Go, OpenRouter and llama.cpp needs no commit. |
 | API `8642` cluster-internal only          | Publish it on Traefik                   | Only in-cluster clients need it. Keeping it unpublished keeps the unsandboxed `local` terminal backend off the internet.                                                                                                                      |
 | Managed ConfigMap mounted via `subPath`   | Mount the whole `/etc/hermes` directory | A directory mount would shadow the image's `chromium-executable-path` and `image-provenance.json`, breaking browser tools.                                                                                                                    |
 | HTTP `/health` probes on `8642`           | `tcpSocket` probes                      | s6 keeps PID 1 alive when the gateway dies, so a TCP probe would report `Ready` on a dead agent.                                                                                                                                              |
@@ -168,8 +179,20 @@ Everything else the agent persists lives on the PVC and is not in Git: `.env`,
 
 The managed config deliberately pins no `model.*` keys. Hermes resolves the
 main model and provider from `/opt/data/config.yaml` on the PVC (the dashboard
-writes there), or from a per-invocation CLI override. Two routes are available:
+writes there), or from a per-invocation CLI override. Three routes are
+available:
 
+- **OpenCode Go (subscription).** `OPENCODE_GO_API_KEY` is sealed in
+  [`secrets/enc.env`](secrets/enc.env) and exported by [`deploy.yml`](deploy.yml);
+  the key itself never enters Git. The provider is built into the image
+  (`opencode-go`, base `https://opencode.ai/zen/go/v1`), so setting it needs no
+  `base_url`, `api_key` or `api_mode`: `model.provider: opencode-go` plus a bare
+  model id such as `deepseek-v4.1-flash` is enough. Hermes picks the wire per
+  model (chat completions, Anthropic Messages or Responses) and sends the
+  `x-opencode-session` header Go requires (image ≥ v0.21.6). Free-tier models
+  answer `403` outside OpenCode itself; the paid Go models work. Usage is
+  metered against the plan's 5-hour, weekly and monthly limits
+  (`GET /zen/go/v1/usage`).
 - **Hosted via OpenRouter.** Set `model.provider: openrouter` and a model such
   as `deepseek/deepseek-v4.1-flash-1017`, with no `base_url` or `api_key`: the
   provider resolves `https://openrouter.ai/api/v1` and reads
@@ -183,9 +206,10 @@ writes there), or from a per-invocation CLI override. Two routes are available:
   Asking for a third model would swap an 11-13 GB GGUF and can take a minute or
   more.
 
-Because neither key is managed, changing the model in the dashboard is allowed
-and Git no longer guarantees the endpoint. A PVC config with no `model:`
-mapping falls back to Hermes' built-in default, which may lack credentials.
+Only the Go credential is managed; the model choice is not, so changing it in
+the dashboard is allowed and Git does not guarantee the endpoint. A PVC config
+with no `model:` mapping falls back to Hermes' built-in default, which may lack
+credentials.
 
 `model.context_length` is an override, not a required field
 (`get_model_context_length`, step 0 in `agent/model_metadata.py`); leave it
@@ -393,6 +417,7 @@ API.
 | `HERMES_DASHBOARD_OIDC_CLIENT_ID`     | Secret                 | OIDC client ID (public PKCE client)            |
 | `ACTUAL_MCP_TOKEN`                    | Secret                 | bearer for the Actual MCP server               |
 | `TANDOOR_MCP_TOKEN`                   | Secret                 | bearer for the Tandoor MCP server              |
+| `OPENCODE_GO_API_KEY`                 | Secret                 | OpenCode Go subscription key                   |
 
 All three probes hit `GET /health` on port `8642`:
 
@@ -554,6 +579,11 @@ An untested backup is a hypothesis. Run this drill after any storage change:
 | Dashboard shows a fail-closed or auth error                         | `dashboard.trusted_proxies` must contain the pod CIDR (`10.244.0.0/16`), and `HERMES_DASHBOARD_OIDC_CLIENT_ID` must match a client registered in Pocket-ID.                                                                                                                                                                                      |
 | OIDC redirects to `http://` instead of `https://`                   | `dashboard.public_url` must be `https://hermes.teamg.app`; the callback is built from it.                                                                                                                                                                                                                                                        |
 | First request hangs for minutes                                     | llama.cpp runs `--models-max 2`; a cold or third-model swap reloads an 11-13 GB GGUF.                                                                                                                                                                                                       |
+| `401` from the OpenCode provider                                    | `OPENCODE_GO_API_KEY` is absent, revoked, or not in the pod's env. `kubectl -n ai exec deploy/hermes-agent -- printenv OPENCODE_GO_API_KEY` and check the Secret has the key. |
+| `403 EntitlementError` from OpenCode                                | The key's workspace has no active Go subscription (or the key belongs to another workspace). Create the personal key in the workspace that owns Go. |
+| `403` on a `*-free` OpenCode model                                  | Free-tier chat models are OpenCode-only; other harnesses get `403` even with a valid key. Use a paid Go model. |
+| `400 MissingSessionID` from OpenCode                                | The image predates the `x-opencode-session` header fix; Go requires it. Upgrade to v0.21.6 or later. |
+| Go requests stop with `429` or `rate-limited`                       | The plan's 5-hour/weekly/monthly limit is exhausted. `GET https://opencode.ai/zen/go/v1/usage` with the key shows the meters and reset times. |
 | `nous` provider warnings, or calls go to the wrong endpoint         | The managed config is not mounted. Check the `subPath` mount at `/etc/hermes/config.yaml` and that the ConfigMap key is `config.yaml`.                                                                                                                                                                                                           |
 | `config.yaml has a formatting error` and saved settings are ignored | `/opt/data/config.yaml` is the image's 2,000+ line default template. An interrupted `hermes config edit` can leave a stray fragment (seen: a bare `{}` at line 54) that terminates the `model:` block and poisons the merge. Back it up, fix the offending lines, then `hermes config check` must print `Config version: N ✓` before restarting. |
 | `/v1/models` lists only `hermes-agent`                              | Expected: Hermes _is_ the OpenAI-compatible server, so it advertises itself. Upstream wiring is proven by a completion (`POST /v1/chat/completions`), not by the model list.                                                                                                                                                                     |

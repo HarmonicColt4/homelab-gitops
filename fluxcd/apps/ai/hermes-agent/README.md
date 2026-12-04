@@ -479,6 +479,19 @@ Verified on 2026-11-18, revision `3cc1383b`:
 - The pod CIDR is `10.244.0.0/16`, which is the `dashboard.trusted_proxies`
   value.
 
+OpenCode Go was added on 2026-12-04, revision `edf41767`:
+
+- `Kustomization apps` is `Ready=True` at `main@sha1:edf41767`, and the pod is
+  `1/1 Running` with the new secret mounted.
+- `GET https://opencode.ai/zen/go/v1/usage` with the sealed key returns `200`
+  and `deepseek-v4.1-flash` is in `/zen/go/v1/models` (37 models).
+- `hermes chat -q "…" --provider opencode-go --model deepseek-v4.1-flash
+  --oneshot` answered in 12 s, so the key, the Go base URL and the session
+  header all work from inside the pod.
+- The model is still unpinned: `hermes config get model` reports the PVC
+  selection (`provider: remote`, `qwen3.8-27b`) until one is chosen in the
+  dashboard.
+
 ## Operations
 
 ### Verify

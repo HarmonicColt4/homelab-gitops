@@ -6,7 +6,7 @@ Two CNPG clusters serve the whole cluster. The operator is the upstream
 
 | Cluster     | Namespace  | Used by                                            |
 | ----------- | ---------- | -------------------------------------------------- |
-| `shared-db` | `postgres` | home-assistant, seerr, vaultwarden, paperless-ngx, tandoor-recipes |
+| `shared-db` | `postgres` | home-assistant, seerr, vaultwarden, paperless-ngx |
 | `immich-cnpg-main` | `immich` | immich only (`vectorchord` image, high WAL churn) |
 
 | Item       | Value                                                                 |

@@ -214,7 +214,7 @@ NAS.
 
 | Group                                  | Contents                                                                         |
 | -------------------------------------- | -------------------------------------------------------------------------------- |
-| [`ai`](fluxcd/apps/ai)                 | `llama.cpp`, `whisper`, `hermes-agent`, `searxng`, and MCP servers `actual-mcp`, `garage-mcp`, `gitea-mcp`, `kubernetes-mcp`, `linkedin-mcp`, `mealie-mcp`, `paperless-mcp`, `tandoor-mcp`, `wger-mcp`. |
+| [`ai`](fluxcd/apps/ai)                 | `llama.cpp`, `whisper`, `hermes-agent`, `searxng`, and MCP servers `actual-mcp`, `garage-mcp`, `gitea-mcp`, `kubernetes-mcp`, `linkedin-mcp`, `mealie-mcp`, `paperless-mcp`, `wger-mcp`. |
 | `calibre-web`                          | Calibre-Web NextGen ebook library at `books.teamg.app`; library on TrueNAS.      |
 | [`comms`](fluxcd/apps/comms)           | `waha` (WhatsApp HTTP API, linked device).                                       |
 | `mealie`                               | Mealie recipe manager.                                                           |
@@ -234,8 +234,6 @@ Operational guides live next to the workload manifests they describe:
 [`paperless-ngx`](fluxcd/apps/truecharts/paperless-ngx/README.md),
 [`postgres`](fluxcd/apps/truecharts/postgres/README.md),
 [`searxng`](fluxcd/apps/ai/searxng/README.md),
-[`tandoor`](fluxcd/apps/truecharts/tandoor-recipes/README.md),
-[`tandoor-mcp`](fluxcd/apps/ai/mcp/tandoor-mcp/README.md),
 [`waha`](fluxcd/apps/comms/waha/README.md),
 [`whisper`](fluxcd/apps/ai/whisper/README.md),
 [`wger`](fluxcd/apps/ai/mcp/wger-mcp/README.md),

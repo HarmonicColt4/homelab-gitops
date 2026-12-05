@@ -33,7 +33,7 @@ spec:
       containers:
         - name: paperless-mcp
           # Renovate tracks this tag (kubernetes manager, deploy.yml).
-          image: ghcr.io/orellbuehler/paperless-mcp:1.10.0
+          image: ghcr.io/orellbuehler/paperless-mcp:1.10.1
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ

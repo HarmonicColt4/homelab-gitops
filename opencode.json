@@ -47,7 +47,8 @@
           "npx",
           "-y",
           "talos-mcp"
-        ]
+        ],
+        "protocol": "legacy"
       },
       "truenas": {
         "type": "local",

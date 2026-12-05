@@ -235,6 +235,7 @@ Operational guides live next to the workload manifests they describe:
 [`postgres`](fluxcd/apps/truecharts/postgres/README.md),
 [`searxng`](fluxcd/apps/ai/searxng/README.md),
 [`tandoor`](fluxcd/apps/truecharts/tandoor-recipes/README.md),
+[`tandoor-mcp`](fluxcd/apps/ai/mcp/tandoor-mcp/README.md),
 [`waha`](fluxcd/apps/comms/waha/README.md),
 [`whisper`](fluxcd/apps/ai/whisper/README.md),
 [`wger`](fluxcd/apps/ai/mcp/wger-mcp/README.md),

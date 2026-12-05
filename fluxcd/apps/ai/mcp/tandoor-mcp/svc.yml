@@ -1,7 +1,5 @@
 ---
-# Cluster-internal only: the MCP server holds a Tandoor API token with full
-# access to the account, so it is deliberately not exposed through Traefik.
-# Consumers inside the cluster use:
+# Cluster-internal only, no IngressRoute by design. In-cluster consumers use:
 #   http://tandoor-mcp.ai.svc.cluster.local:3737/mcp
 #   Authorization: Bearer <TANDOOR_MCP_HTTP_TOKEN>
 apiVersion: v1

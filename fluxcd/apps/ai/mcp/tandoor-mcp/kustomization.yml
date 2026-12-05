@@ -4,9 +4,8 @@ kind: Kustomization
 
 namespace: ai
 
-# Cluster-internal only, to be wired to hermes-agent. The Tandoor backend is
-# the in-cluster tandoor-recipes release; TANDOOR_MCP_HTTP_TOKEN makes the
-# SOPS secrets in secrets/enc.env the only credentials involved.
+# Cluster-internal only, consumed by hermes-agent. The Tandoor API token and
+# the shared MCP bearer are SOPS encrypted in secrets/enc.env.
 resources:
   - deploy.yml
   - svc.yml

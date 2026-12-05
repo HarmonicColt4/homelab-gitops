@@ -31,7 +31,7 @@ spec:
         - name: config-perms
           # Same image and tag as the container below: no new dependency,
           # and Renovate keeps both pins in sync.
-          image: ghcr.io/new-usemame/calibre-web-nextgen:v4.1.76
+          image: ghcr.io/new-usemame/calibre-web-nextgen:v4.1.77
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -43,7 +43,7 @@ spec:
       containers:
         - name: calibre-web
           # Renovate tracks this tag (kubernetes manager, deploy.yml).
-          image: ghcr.io/new-usemame/calibre-web-nextgen:v4.1.76
+          image: ghcr.io/new-usemame/calibre-web-nextgen:v4.1.77
           imagePullPolicy: IfNotPresent
           # The image starts as root and drops to PUID:PGID itself, so no
           # runAsUser here. 568 is the TrueNAS `apps` user, which owns the

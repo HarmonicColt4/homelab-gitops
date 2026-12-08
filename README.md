@@ -212,7 +212,6 @@ NAS.
 | -------------------------------------- | -------------------------------------------------------------------------------- |
 | [`ai`](fluxcd/apps/ai)                 | `llama.cpp`, `whisper`, `hermes-agent`, `searxng`, and MCP servers `actual-mcp`, `garage-mcp`, `gitea-mcp`, `kubernetes-mcp`, `linkedin-mcp`, `mealie-mcp`, `paperless-mcp`, `wger-mcp`. |
 | `calibre-web`                          | Calibre-Web NextGen ebook library at `books.teamg.app`; library on TrueNAS.      |
-| [`comms`](fluxcd/apps/comms)           | `waha` (WhatsApp HTTP API, linked device).                                       |
 | `mealie`                               | Mealie recipe manager.                                                           |
 | `opencloud`                            | OpenCloud file management and collaboration, at `cloud.teamg.app`.               |
 | [`razzia`](fluxcd/apps/razzia)         | Razzia quiz app at `razzia.teamg.app`; deployed with `replicas: 0` (dormant).       |
@@ -230,7 +229,6 @@ Operational guides live next to the workload manifests they describe:
 [`paperless-ngx`](fluxcd/apps/truecharts/paperless-ngx/README.md),
 [`postgres`](fluxcd/apps/truecharts/postgres/README.md),
 [`searxng`](fluxcd/apps/ai/searxng/README.md),
-[`waha`](fluxcd/apps/comms/waha/README.md),
 [`whisper`](fluxcd/apps/ai/whisper/README.md),
 [`wger`](fluxcd/apps/ai/mcp/wger-mcp/README.md),
 [`windows-exporter`](fluxcd/infrastructure/monitoring/kube-prometheus-stack/README.md).

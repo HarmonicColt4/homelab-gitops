@@ -46,8 +46,8 @@ routing that exposes them, in
 [`fluxcd/infrastructure/configs/traefik/`](fluxcd/infrastructure/configs/traefik/).
 There are no manifests for the apps below — change them in the TrueNAS UI or
 over SSH with `midclt` (for example `ssh ts 'midclt call app.query'`). See
-[`garage-mcp`](fluxcd/apps/ai/mcp/garage/README.md) and
-[`opencloud`](fluxcd/apps/opencloud/README.md) for the apps that also run in the cluster.
+[`garage-mcp`](fluxcd/apps/ai/mcp/garage/README.md) for the app that also runs in
+the cluster.
 
 ### System
 
@@ -63,7 +63,7 @@ over SSH with `midclt` (for example `ssh ts 'midclt call app.query'`). See
 
 ### Apps
 
-Seven TrueNAS Apps are installed; six are running. Versions are
+Six TrueNAS Apps are installed, all running. Versions are
 `chart_version (upstream_version)`.
 
 | App                | State   | Version                  | Ports                                        | Reached via                                     | uid:gid |
@@ -74,7 +74,6 @@ Seven TrueNAS Apps are installed; six are running. Versions are
 | `gitea`            | RUNNING | 1.6.61 (28.4.0-rootless) | 30008 web, 30009 SSH                         | `git.teamg.app` → 30008; Git origin over 30009  | 1000:1000 |
 | `gitea-act-runner` | RUNNING | 1.2.23 (6.0.1)           | none (outbound only)                         | —                                               | 568:568 |
 | `netbootxyz`       | RUNNING | 1.3.18 (0.7.6-nbxyz28)   | 31010 HTTP, 31011 assets, host network       | —                                               | 568:568 |
-| `opencloud`        | STOPPED | 1.2.64 (9.2.0)           | 30259 web, 30268 metrics                     | `cloud.teamg.app` (k8s replacement)             | 568:568 |
 
 App-specific notes:
 
@@ -99,9 +98,6 @@ App-specific notes:
   [`.gitea/`](.gitea/).
 - **`netbootxyz`** — PXE/netboot service using host networking; `assets` and
   `config` are ix-volumes under `/mnt/.ix-apps/app_mounts/netbootxyz/`.
-- **`opencloud`** — installed but stopped. Its data (`/mnt/media/opencloud`)
-  was copied to the Kubernetes deployment; see
-  [`opencloud`](fluxcd/apps/opencloud/README.md).
 
 ### Storage
 
@@ -118,7 +114,7 @@ Notable datasets:
   `archive` (incl. `football`), `immich`, `longhorn/production`, `opencloud`,
   `apps/garage`.
 - `fast/app-volumes/` — app config/cache for `garage`, `gitea`, `jellyfin`,
-  `nextcloud`, `opencloud`, `qbittorent`; Docker images and `ix-apps` app mounts
+  `nextcloud`, `qbittorent`; Docker images and `ix-apps` app mounts
   also live on this pool.
 - `backups/important/` — `fast`, `media` (incl. `immich`, `longhorn`,
   `opencloud`), `talos`; plus `backups/nextcloud`.

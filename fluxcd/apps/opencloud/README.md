@@ -138,6 +138,6 @@ inside it (Tika) and that the extension apps appear in the app menu.
 
 The data was copied from `/mnt/media/opencloud` on TrueNAS with
 `rsync -aHX --numeric-ids` through a temporary rsync daemon pod on a 2.5G node.
-The TrueNAS app was stopped first, and remains installed but stopped: starting it
-again (`midclt call app.start opencloud`) after removing the cluster IngressRoute
-is the rollback path. `media/opencloud` still has its daily ZFS snapshots.
+The TrueNAS app was stopped first and has since been deleted. The source dataset
+`/mnt/media/opencloud` was left in place and still has its daily ZFS snapshots, so
+it remains the long-term copy if the cluster volume is ever lost.

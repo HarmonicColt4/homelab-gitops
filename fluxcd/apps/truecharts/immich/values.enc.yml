@@ -35,6 +35,10 @@ persistence:
         main: {}
       microservices:
         microservices: {}
+  # Machine-learning models (~1 GiB downloaded); the global 1Gi pvcSize default
+  # leaves no room, so size it explicitly.
+  mlmodels:
+    size: 5Gi
 global:
   fallbackDefaults:
     vctSize: 10Gi

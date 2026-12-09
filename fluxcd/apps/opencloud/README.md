@@ -91,28 +91,3 @@ search; Tika is stateless and resource-capped separately.
 The OpenCloud admin account is the local user `gpenda`; with Pocket ID it logs
 in through the `opencloud_admins` group. Its IDM password is no longer usable,
 and `IDM_ADMIN_PASSWORD` only matters on first IDM initialisation.
-
-## Backups
-
-The `longhorn` StorageClass applies the `default` recurring-job group (snapshot
-every 30 minutes, 96 retained; block backup to `s3://longhorn@garage/` every 4
-hours, 42 retained). The PVC carries the
-`kustomize.toolkit.fluxcd.io/ssa: IfNotPresent` annotation, so pruning the app
-keeps the volume and makes the PVC create-only: expand it by hand and keep
-`storage.yml` in sync.
-
-```sh
-kubectl -n opencloud patch pvc opencloud-data --type=merge \
-  -p '{"spec":{"resources":{"requests":{"storage":"100Gi"}}}}'
-```
-
-## Verifying
-
-```sh
-kubectl -n opencloud get pod,svc,ingressroute
-kubectl -n opencloud exec deploy/opencloud -- curl -sf http://127.0.0.1:9200/healthz
-kubectl -n opencloud exec deploy/opencloud -- ls /opt/web-extensions
-```
-
-Log in at <https://cloud.teamg.app>, then check that a PDF is found by a word
-inside it (Tika) and that the extension apps appear in the app menu.

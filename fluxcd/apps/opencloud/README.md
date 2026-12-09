@@ -56,9 +56,9 @@ claim that maps to the OpenCloud role:
 | `opencloud_guests`      | `opencloudGuest`      |
 
 Users must be in one of these groups or the login fails with "not yet
-authorized". Accounts are matched by `email` against the local `mail` attribute
-(`PROXY_USER_OIDC_CLAIM=email`), so existing data stays with the right user;
-unknown emails are auto-provisioned from `preferred_username`.
+authorized". Accounts are matched by `preferred_username` against the local
+username, so the Pocket ID usernames (`gpenda`, `gmorin`) must stay equal to the
+OpenCloud usernames; unknown usernames are auto-provisioned.
 
 Clients are public PKCE clients, so no secret is stored:
 
@@ -73,6 +73,10 @@ The desktop and mobile IDs are hardcoded in those apps and advertised through
 WebFinger. Client registration is not GitOps; recreate the clients in Pocket ID
 after a rebuild, with PKCE and a custom client ID for desktop/mobile.
 
+After an identity-provider change, an existing desktop account still holds the
+old ID token and rejects the new subject with "Incorrect user". Log out and back
+in, or remove and re-add the account.
+
 ## Web extensions and search
 
 Each extension is an initContainer that copies its release image into an
@@ -84,9 +88,9 @@ search; Tika is stateless and resource-capped separately.
 
 ## Admin account
 
-The local `admin` user still exists in `idm/idm.boltdb` but cannot log in;
-admin access comes from `opencloud_admins`. `IDM_ADMIN_PASSWORD` only matters on
-first IDM initialisation.
+The OpenCloud admin account is the local user `gpenda`; with Pocket ID it logs
+in through the `opencloud_admins` group. Its IDM password is no longer usable,
+and `IDM_ADMIN_PASSWORD` only matters on first IDM initialisation.
 
 ## Backups
 

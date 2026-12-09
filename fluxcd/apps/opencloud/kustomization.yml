@@ -11,8 +11,12 @@ resources:
   - service.yml
   - storage.yml
 
+configMapGenerator:
+  - name: opencloud-env
+    envs:
+      - config.env
+
 secretGenerator:
-  # Both files land in /etc/opencloud; the name hash rolls the pod on change
   - name: opencloud-config
     files:
       - opencloud.yaml=secrets/opencloud.enc.yml

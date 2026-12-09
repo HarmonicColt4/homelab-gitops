@@ -21,11 +21,8 @@ spec:
         fsGroup: 568
         fsGroupChangePolicy: OnRootMismatch
       initContainers:
-        # Tika is a sidecar init container (restartPolicy: Always): it starts
-        # before every other container and keeps running, and the app
-        # containers wait for its startup probe. That ordering matters because
-        # the search service probes /version at boot and terminates the whole
-        # process after 5 failed attempts.
+        # Tika must be up first: the search service exits after five failed
+        # /version probes at boot.
         - name: tika
           image: apache/tika:3.4.0.0-full
           restartPolicy: Always
@@ -63,8 +60,6 @@ spec:
               readOnly: true
             - name: opencloud-etc
               mountPath: /etc/opencloud
-        # Web extensions are copied from their release images so that a tag bump
-        # in this file is the only thing needed to update them
         - name: extension-arcade
           image: opencloudeu/web-extensions:arcade-3.0.0
           command:
@@ -179,41 +174,9 @@ spec:
           securityContext:
             runAsUser: 568
             runAsGroup: 568
-          env:
-            - name: TZ
-              value: Pacific/Auckland
-            - name: OC_URL
-              value: https://cloud.teamg.app
-            - name: OC_INSECURE
-              value: "false"
-            - name: OC_CONFIG_DIR
-              value: /etc/opencloud
-            - name: OC_BASE_DATA_PATH
-              value: /var/lib/opencloud
-            # Traefik terminates TLS; the proxy speaks plain HTTP inside the cluster
-            - name: PROXY_TLS
-              value: "false"
-            - name: PROXY_HTTP_ADDR
-              value: ":9200"
-            - name: PROXY_CSP_CONFIG_FILE_LOCATION
-              value: /etc/opencloud/csp.yaml
-            - name: STORAGE_USERS_DRIVER
-              value: posix
-            - name: STORAGE_USERS_ID_CACHE_STORE
-              value: nats-js-kv
-            - name: OC_ADD_RUN_SERVICES
-              value: notifications
-            # must parse as a single RFC 5322 address or the server refuses to start
-            - name: NOTIFICATIONS_SMTP_SENDER
-              value: OpenCloud notifications <notifications@cloud.opencloud.test>
-            - name: WEB_ASSET_APPS_PATH
-              value: /opt/web-extensions
-            - name: FRONTEND_FULL_TEXT_SEARCH_ENABLED
-              value: "true"
-            - name: SEARCH_EXTRACTOR_TYPE
-              value: tika
-            - name: SEARCH_EXTRACTOR_TIKA_TIKA_URL
-              value: http://127.0.0.1:9998
+          envFrom:
+            - configMapRef:
+                name: opencloud-env
           ports:
             - name: http
               containerPort: 9200

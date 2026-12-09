@@ -1,127 +1,106 @@
 # OpenCloud
 
 OpenCloud runs as a single all-in-one container in the `opencloud` namespace and
-is exposed at <https://cloud.teamg.app>. It used to run as a TrueNAS app on
-`truenas.essome.internal:30259`; this deployment replaced it.
+is exposed at <https://cloud.teamg.app>.
 
-| Item      | Value                                                              |
-| --------- | ------------------------------------------------------------------ |
-| Manifests | `fluxcd/apps/opencloud/`                                           |
-| Image     | `opencloudeu/opencloud-rolling:9.2.0`                              |
-| Data      | PVC `opencloud/opencloud-data`, 100Gi on `longhorn`, mounted at `/var/lib/opencloud` |
-| Config    | Secret `opencloud/opencloud-config-*`, mounted at `/etc/opencloud` |
-| Search    | `apache/tika:3.3.3.1-full` sidecar on `9998`                       |
-| Edge      | IngressRoute `opencloud`, Traefik `websecure`, `cloud.teamg.app`   |
-| Run as    | uid/gid `568`                                                      |
+| Item   | Value                                                                 |
+| ------ | --------------------------------------------------------------------- |
+| Image  | `opencloudeu/opencloud-rolling`                                       |
+| Data   | PVC `opencloud/opencloud-data`, 100Gi on `longhorn`, at `/var/lib/opencloud` |
+| Config | Secret `opencloud/opencloud-config-*` at `/etc/opencloud`; env in `config.env` |
+| Auth   | Pocket ID OIDC at <https://id.teamg.app>                              |
+| Edge   | IngressRoute `opencloud`, Traefik `websecure`                         |
+| Run as | uid/gid `568`                                                         |
 
-## Why a plain Deployment
+## Deployment
 
-OpenCloud bundles every service (proxy, idm, idp, nats, search, storage-users,
-thumbnails, web) into one binary, so a single replica is the whole deployment.
-`strategy: Recreate` is required because the data volume is `ReadWriteOnce`.
-The upstream community Helm charts are archived and the supported ones are
-behind a commercial subscription, so the Deployment is written by hand.
+One binary contains every service (proxy, idm, nats, search, storage-users,
+thumbnails, web), so one replica is the whole deployment. `strategy: Recreate`
+is required by the `ReadWriteOnce` volume, and the Deployment is hand-written
+because the community charts are archived. `PROXY_TLS=false`: Traefik terminates
+TLS and the proxy speaks HTTP on `:9200`.
 
-`PROXY_TLS` is `false`: Traefik terminates TLS and the proxy speaks plain HTTP
-on `:9200`. The proxy still announces `OC_URL=https://cloud.teamg.app`, which it
-also uses as the OIDC issuer, so that request hairpins through Traefik.
+## Data volume
 
-## The data volume is not portable
-
-`STORAGE_USERS_DRIVER=posix` keeps file metadata in **extended attributes**
-(`user.oc.blobid`, `user.oc.cs.md5`, `user.oc.name`, …) on the stored files, and
-the metadata store contains relative symlinks. Anything that copies this volume
-must preserve xattrs and links:
+`STORAGE_USERS_DRIVER=posix` keeps file metadata in extended attributes
+(`user.oc.*`) and relative symlinks, so any copy must preserve both:
 
 ```sh
 rsync -aHX --numeric-ids /var/lib/opencloud/ <destination>/
 ```
 
-Never put this data on NFS or SMB — both drop or rewrite `user.*` xattrs and the
-file tree becomes unreadable to OpenCloud. That is why the migration to the
-cluster copied the dataset onto a Longhorn volume instead of mounting the
-TrueNAS share.
+NFS and SMB drop or rewrite `user.*` xattrs and corrupt the tree, so the volume
+stays on Longhorn.
 
 ## Configuration
 
-`/etc/opencloud` is a Secret (`secrets/opencloud.enc.yml`, `secrets/csp.enc.yml`)
-that an initContainer copies into an `emptyDir`, so the app has a writable config
-directory without writing into the data volume. Editing the config:
+- `config.env` is rendered into the `opencloud-env-*` ConfigMap and consumed
+  with `envFrom`; the name hash rolls the pod on change.
+- `/etc/opencloud` is a Secret (`secrets/opencloud.enc.yml`,
+  `secrets/csp.enc.yml`) copied into an `emptyDir` by an initContainer. Edit it
+  with `sops fluxcd/apps/opencloud/secrets/opencloud.enc.yml`.
+- `csp.yaml` allows the extension origins plus `https://id.teamg.app` and
+  `wss://id.teamg.app`.
 
-```sh
-sops -d fluxcd/apps/opencloud/secrets/opencloud.enc.yml > /tmp/opencloud.yaml
-$EDITOR /tmp/opencloud.yaml
-sops -e /tmp/opencloud.yaml > fluxcd/apps/opencloud/secrets/opencloud.enc.yml
-```
+## Authentication (Pocket ID)
 
-The generator has no `disableNameSuffixHash`, so a config change alters the
-Secret name, the pod template, and the pod rolls.
+The built-in `idp` service is excluded, so there is no local password login; the
+`idm` store stays for file ownership. Pocket ID groups carry an `opencloud_role`
+claim that maps to the OpenCloud role:
 
-`csp.yaml` is loaded through `PROXY_CSP_CONFIG_FILE_LOCATION` and adds the
-origins the web extensions need: `raw.githubusercontent.com/opencloud-eu/awesome-apps/`
-and `update.opencloud.eu` for the app catalogue, `embed.diagrams.net` for draw.io
-iframes, `tile.openstreetmap.org` for the maps tiles.
+| Group                   | Claim                 |
+| ----------------------- | --------------------- |
+| `opencloud_admins`      | `opencloudAdmin`      |
+| `opencloud_spaceadmins` | `opencloudSpaceAdmin` |
+| `opencloud_users`       | `opencloudUser`       |
+| `opencloud_guests`      | `opencloudGuest`      |
 
-## Web extensions
+Users must be in one of these groups or the login fails with "not yet
+authorized". Accounts are matched by `email` against the local `mail` attribute
+(`PROXY_USER_OIDC_CLAIM=email`), so existing data stays with the right user;
+unknown emails are auto-provisioned from `preferred_username`.
 
-Extensions are static JS bundles served from a filesystem path, set with
-`WEB_ASSET_APPS_PATH=/opt/web-extensions`. A sidecar cannot provide them (the
-variable is a path, not a URL), so each extension is an initContainer that copies
-its release image into an `emptyDir`:
+Clients are public PKCE clients, so no secret is stored:
 
-```yaml
-- name: extension-unzip
-  image: opencloudeu/web-extensions:unzip-2.2.3
-  command:
-    - /bin/sh
-    - -c
-    - mkdir -p /extensions/unzip && cp -R /usr/share/nginx/html/apps/unzip/. /extensions/unzip/
-```
+| Client            | Client ID                              | Callbacks                                                            |
+| ----------------- | -------------------------------------- | -------------------------------------------------------------------- |
+| OpenCloud         | `ce92a35b-b5bc-4a45-9e6f-ff7d6c973b45` | `/`, `/oidc-callback.html`, `/oidc-silent-redirect.html`; logout `/` |
+| OpenCloud Desktop | `OpenCloudDesktop`                     | `http://127.0.0.1`, `http://localhost`                               |
+| OpenCloud Android | `OpenCloudAndroid`                     | `oc://android.opencloud.eu`                                          |
+| OpenCloud iOS     | `OpenCloudIOS`                         | `oc://ios.opencloud.eu`                                              |
 
-To update one, bump its tag: the pod template changes, the pod rolls, the files
-are re-copied. To add one, copy an initContainer block and add the app id. Note
-`cast` ships its payload at `/usr/share/nginx/html/cast`, not under `apps/`.
+The desktop and mobile IDs are hardcoded in those apps and advertised through
+WebFinger. Client registration is not GitOps; recreate the clients in Pocket ID
+after a rebuild, with PKCE and a custom client ID for desktop/mobile.
 
-`external-sites`, `importer` and `maps` accept extra configuration in
-`/var/lib/opencloud/config/apps.yaml`; it is unset, which is the same state the
-TrueNAS app shipped.
+## Web extensions and search
 
-## Full-text search
+Each extension is an initContainer that copies its release image into an
+`emptyDir` served at `WEB_ASSET_APPS_PATH`; bumping the image tag updates it.
+`cast` ships under `/usr/share/nginx/html/cast`, not `apps/`.
 
-`SEARCH_EXTRACTOR_TYPE=tika` sends non-plaintext files (PDF, DOCX, …) to the Tika
-sidecar, which extracts their text for the search index. Without it, search
-covers filenames and metadata only. Tika is stateless and keeps nothing; it is
-resource-capped separately because it parses untrusted uploads.
+`SEARCH_EXTRACTOR_TYPE=tika` extracts text from PDF/DOCX uploads for full-text
+search; Tika is stateless and resource-capped separately.
 
 ## Admin account
 
-The admin user is `admin`; the password is the one from the TrueNAS deployment,
-stored as a hash in `idm/idm.boltdb`. `IDM_ADMIN_PASSWORD` / `admin_password` in
-the config only matter when IDM is initialised for the first time, so changing
-them here does nothing on an existing installation. Change the password in the
-web UI instead.
+The local `admin` user still exists in `idm/idm.boltdb` but cannot log in;
+admin access comes from `opencloud_admins`. `IDM_ADMIN_PASSWORD` only matters on
+first IDM initialisation.
 
 ## Backups
 
-The `longhorn` StorageClass applies the `default` recurring-job group, so the
-volume gets a snapshot every 30 minutes (96 retained) and a block backup to
-`s3://longhorn@garage/` every 4 hours (42 retained). No per-app job is needed.
-The PVC carries `kustomize.toolkit.fluxcd.io/ssa: IfNotPresent` so pruning the
-app does not delete the volume.
-
-### Resizing
-
-That same annotation makes Flux **create-only** for the PVC: editing
-`storage.yml` to a larger size changes nothing in the cluster. Expand by hand,
-then keep `storage.yml` in sync so the next reader sees the truth:
+The `longhorn` StorageClass applies the `default` recurring-job group (snapshot
+every 30 minutes, 96 retained; block backup to `s3://longhorn@garage/` every 4
+hours, 42 retained). The PVC carries the
+`kustomize.toolkit.fluxcd.io/ssa: IfNotPresent` annotation, so pruning the app
+keeps the volume and makes the PVC create-only: expand it by hand and keep
+`storage.yml` in sync.
 
 ```sh
 kubectl -n opencloud patch pvc opencloud-data --type=merge \
   -p '{"spec":{"resources":{"requests":{"storage":"100Gi"}}}}'
-kubectl -n opencloud get pvc opencloud-data   # capacity follows online
 ```
-
-Longhorn has `allowVolumeExpansion`, so this completes while the pod runs.
 
 ## Verifying
 
@@ -133,11 +112,3 @@ kubectl -n opencloud exec deploy/opencloud -- ls /opt/web-extensions
 
 Log in at <https://cloud.teamg.app>, then check that a PDF is found by a word
 inside it (Tika) and that the extension apps appear in the app menu.
-
-## Migration note
-
-The data was copied from `/mnt/media/opencloud` on TrueNAS with
-`rsync -aHX --numeric-ids` through a temporary rsync daemon pod on a 2.5G node.
-The TrueNAS app was stopped first and has since been deleted. The source dataset
-`/mnt/media/opencloud` was left in place and still has its daily ZFS snapshots, so
-it remains the long-term copy if the cluster volume is ever lost.

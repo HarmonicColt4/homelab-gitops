@@ -26,7 +26,6 @@ spec:
       # arm64 node (rpi5) is tainted and reserved for cluster duties.
       nodeSelector:
         kubernetes.io/arch: amd64
-      # The agent never talks to the Kubernetes API.
       automountServiceAccountToken: false
       # s6 supervises the gateway and the dashboard; give it room to stop both
       # cleanly and flush the SQLite WAL on shutdown.
@@ -46,9 +45,6 @@ spec:
           type: RuntimeDefault
       containers:
         - name: hermes-agent
-          # Renovate tracks this desktop tag (kubernetes manager, deploy.yml).
-          # Pin by tag only, not digest: renovate.json has no pinDigests and
-          # upstream re-pushes tags without guaranteeing digest stability.
           image: nousresearch/hermes-agent:v0.23.6-desktop
           imagePullPolicy: IfNotPresent
           # Never override the entrypoint: the image's s6 init is what performs
@@ -65,17 +61,14 @@ spec:
               value: "10000"
             - name: TZ
               value: Pacific/Auckland
-            # Directory Hermes reads its managed config.yaml from.
             - name: HERMES_MANAGED_DIR
               value: /etc/hermes
-            # The HTTP API the gateway exposes for in-cluster clients.
             - name: API_SERVER_ENABLED
               value: "true"
             - name: API_SERVER_HOST
               value: 0.0.0.0
             - name: API_SERVER_PORT
               value: "8642"
-            # The web dashboard, published through Traefik.
             - name: HERMES_DASHBOARD
               value: "1"
             - name: HERMES_DASHBOARD_PORT
@@ -192,7 +185,6 @@ spec:
             # than the default 64Mi /dev/shm.
             - name: dshm
               mountPath: /dev/shm
-            # Scratch space for the gateway and dashboard.
             - name: tmp
               mountPath: /tmp
           # /health is served by the gateway process itself. s6 keeps PID 1

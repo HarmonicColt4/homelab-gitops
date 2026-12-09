@@ -20,7 +20,6 @@ spec:
       labels:
         app: actual-mcp
     spec:
-      # The server never talks to the Kubernetes API.
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -39,7 +38,6 @@ spec:
           type: RuntimeDefault
       containers:
         - name: actual-mcp
-          # Renovate tracks this tag (kubernetes manager, deploy.yml).
           image: ghcr.io/agigante80/actual-mcp-server:0.42.1
           imagePullPolicy: IfNotPresent
           # Upstream ENTRYPOINT is tini plus docker/entrypoint.sh, which starts

@@ -21,7 +21,6 @@ spec:
         app: kubernetes-mcp
     spec:
       serviceAccountName: kubernetes-mcp
-      # The server authenticates to the API server with this ServiceAccount.
       automountServiceAccountToken: true
       securityContext:
         runAsNonRoot: true
@@ -31,7 +30,6 @@ spec:
           type: RuntimeDefault
       containers:
         - name: kubernetes-mcp
-          # Renovate tracks this tag (kubernetes manager, deploy.yml).
           image: quay.io/containers/kubernetes_mcp_server:v0.2.0
           imagePullPolicy: IfNotPresent
           # The image ships /etc/kubernetes-mcp-server/config.toml containing

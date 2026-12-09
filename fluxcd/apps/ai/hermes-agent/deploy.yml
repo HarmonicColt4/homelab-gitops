@@ -49,7 +49,7 @@ spec:
           # Renovate tracks this desktop tag (kubernetes manager, deploy.yml).
           # Pin by tag only, not digest: renovate.json has no pinDigests and
           # upstream re-pushes tags without guaranteeing digest stability.
-          image: nousresearch/hermes-agent:v0.23.3-desktop
+          image: nousresearch/hermes-agent:v0.23.6-desktop
           imagePullPolicy: IfNotPresent
           # Never override the entrypoint: the image's s6 init is what performs
           # the /opt/data chown and the privilege drop. These args are appended

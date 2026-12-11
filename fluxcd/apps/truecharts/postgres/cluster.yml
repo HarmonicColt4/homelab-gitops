@@ -19,6 +19,10 @@ spec:
   enablePDB: true
   primaryUpdateStrategy: unsupervised
 
+  primaryUpdateMethod: switchover
+  smartShutdownTimeout: 0
+  switchoverDelay: 60
+
   # One instance per available node. `required` pod anti-affinity is deliberate:
   # the per-app clusters used `preferred`, which silently put both replicas on hedy.
   # beast is hard-excluded; rpi5 is only a fallback.

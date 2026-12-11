@@ -19,6 +19,7 @@ metadata:
 spec:
   timeout: 10m
   interval: 1h
+  maxHistory: 3
   releaseName: gpu-operator
   chartRef:
     kind: OCIRepository
@@ -27,6 +28,11 @@ spec:
     crds: Create
   upgrade:
     crds: CreateReplace
+    strategy:
+      name: RemediateOnFailure
+    remediation:
+      retries: 1
+      strategy: rollback
   values:
     # Talos ships the NVIDIA OSS kernel modules and container toolkit as
     # system extensions, so the operator must not manage them.

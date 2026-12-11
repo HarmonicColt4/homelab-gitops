@@ -7,9 +7,15 @@ metadata:
 spec:
   timeout: 10m
   interval: 5m
+  maxHistory: 3
   releaseName: kps
   upgrade:
     crds: CreateReplace
+    strategy:
+      name: RemediateOnFailure
+    remediation:
+      retries: 1
+      strategy: rollback
   chart:
     spec:
       chart: kube-prometheus-stack

@@ -9,6 +9,7 @@ spec:
   targetNamespace: traefik
   releaseName: traefik
   interval: 1h
+  maxHistory: 3
   chart:
     spec:
       chart: traefik
@@ -19,6 +20,11 @@ spec:
       interval: 1h
   upgrade:
     crds: CreateReplace
+    strategy:
+      name: RemediateOnFailure
+    remediation:
+      retries: 1
+      strategy: rollback
   values:
     deployment:
       kind: DaemonSet

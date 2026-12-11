@@ -7,6 +7,7 @@ metadata:
 spec:
   timeout: 10m
   interval: 1h
+  maxHistory: 3
   releaseName: plugin-barman-cloud
   driftDetection:
     mode: enabled
@@ -18,6 +19,12 @@ spec:
         name: cnpg
       interval: 1h
       version: 0.9.0
+  upgrade:
+    strategy:
+      name: RemediateOnFailure
+    remediation:
+      retries: 1
+      strategy: rollback
   values:
     # Keep the plugin near the operator: beast is reserved for other workloads,
     # and rpi5 is only a fallback when both workers are unavailable.

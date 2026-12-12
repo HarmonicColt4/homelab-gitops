@@ -22,7 +22,7 @@ spec:
             claimName: mealie-data
       containers:
         - name: mealie
-          image: ghcr.io/mealie-recipes/mealie:v3.32.0
+          image: ghcr.io/mealie-recipes/mealie:v3.33.0
           envFrom:
             - secretRef:
                 name: mealie-config

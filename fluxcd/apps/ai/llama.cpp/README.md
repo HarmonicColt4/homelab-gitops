@@ -27,9 +27,18 @@ least-recently-used one; nothing in the stack does that today.
 
 The `load-on-startup` key in each model section makes the router load both at
 startup. Everything else in the file is per-model tuning — context size,
-quantisation, KV-cache type, speculative-decoding drafter, pooling — and the
-rationale for those choices is recorded as comments next to each key rather than
-duplicated here.
+quantisation, KV-cache type, pooling — and the rationale for those choices is
+recorded as comments next to each key rather than duplicated here.
+
+> **MTP speculative decoding is disabled.** The `gemma4-12b-mtp` section no
+> longer loads the MTP drafter. With the drafter active, Gemma 4's tool-call
+> grammar (`peg-gemma4`) intermittently produced malformed arguments — repeated
+> `false`/`0` tokens and endless loops stopped only by the server's loop guard —
+> which made Paperless suggestions fail. The model id keeps the `-mtp` suffix for
+> compatibility with `PAPERLESS_AI_LLM_MODEL`; the four `spec-*` keys are left
+> commented in `models-preset.ini` for anyone who wants to re-enable it once
+> upstream llama.cpp #32561 lands. The drafter file is still on the models
+> volume, and dropping it frees ~444 MiB of VRAM.
 
 ## Why local NVMe, not Longhorn
 

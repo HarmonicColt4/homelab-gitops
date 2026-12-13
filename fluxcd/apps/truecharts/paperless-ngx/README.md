@@ -95,7 +95,10 @@ Why these values:
 - `gemma4-12b-mtp` is the section name in
   [`models-preset.ini`](../../ai/llama.cpp/models-preset.ini), and
   therefore the model id in `/v1/models`. There are no aliases; do not use the
-  historical `gemma4-12b-q6` name.
+  historical `gemma4-12b-q6` name. The `-mtp` suffix is now historical: MTP
+  speculative decoding is disabled in the preset because it made Gemma 4 tool
+  calls (these very suggestions) malformed. See the llama.cpp
+  [README](../../ai/llama.cpp/README.md) and upstream llama.cpp #32561.
 - `sk-no-key-required` is a placeholder. `llama-server` is started without
   `--api-key` and ignores `Authorization`; Paperless would fall back to `fake`
   anyway, so this is documentation, not a secret.
@@ -212,7 +215,14 @@ answer. A timeout usually means the model was swapped out and is reloading.
 - **Tight VRAM budget.** Gemma at 131072, Whisper and bge-m3 Q8_0 leave roughly
   0.2–0.6 GiB free at Gemma's worst-case peak, and can approach zero once driver
   and compute overheads are counted. Do not add a third model to the router and
-  check `nvidia-smi` after rollout.
+  check `nvidia-smi` after rollout. Disabling the MTP drafter freed ~444 MiB,
+  so the budget is less tight than it was, but is still not room for a third
+  model.
+- **Tool-call reliability.** Suggestions occasionally fail with a
+  `ValidationError` (a string field comes back as a bool/number) because
+  llama.cpp's Gemma 4 tool-call grammar maps `type: string` to a generic value.
+  This is upstream llama.cpp #32561, not a misconfiguration here; retry is the
+  workaround until the grammar fix ships.
 - **Cold starts.** `load-on-startup = 1` keeps both models resident, but a
   request for a third model can evict the least-recently-used one. The first
   request after that waits for the reload.

@@ -2,7 +2,7 @@
 
 Paperless-ngx runs the TrueCharts `paperless-ngx` chart in the `paperless-ngx`
 namespace and is exposed at <https://paperless.teamg.app>. Since app 3.5.1 it
-has built-in AI features. This deployment uses `gemma4-12b-mtp` for AI-assisted
+has built-in AI features. This deployment uses `qwen3.5-9b` for AI-assisted
 suggestions (titles, tags, correspondents, document types, storage paths and
 dates) and `bge-m3` for the LLM index, similar-document retrieval and document
 chat. Both are served by the in-cluster `llama.cpp` router.
@@ -12,14 +12,14 @@ chat. Both are served by the in-cluster `llama.cpp` router.
 | Manifests  | `fluxcd/apps/truecharts/paperless-ngx/`                                    |
 | Chart      | `truecharts/paperless-ngx` 18.6.3 (app 3.5.1)                             |
 | Values     | Secret `flux-system/paperless-ngx-values` (SOPS)                           |
-| Chat model | Service `ai/llama-cpp`, port `8080`, preset `gemma4-12b-mtp`               |
+| Chat model | Service `ai/llama-cpp`, port `8080`, preset `qwen3.5-9b`               |
 | Embeddings | Same Service, preset `bge-m3` (`Q8_0`, 1024 dimensions)                   |
 | Edge       | IngressRoute `paperless-ngx`, Traefik `websecure`, `paperless.teamg.app`   |
 
 The model server is documented in
-[`llama.cpp.md`](../../ai/llama.cpp/README.md): Gemma 4 12B Q4_K_M at
-131072-token context (MTP speculative decoding disabled), plus `bge-m3` for
-embeddings. `--models-max 2` keeps both resident.
+[`llama.cpp.md`](../../ai/llama.cpp/README.md): Qwen3.5-9B Q6_K at 16384-token
+context (non-thinking mode), plus `bge-m3` for embeddings. `--models-max 2`
+keeps both resident.
 
 ## Authentication
 
@@ -74,11 +74,11 @@ file under `workload.main.podSpec.containers.main.env`:
 PAPERLESS_AI_ENABLED: "true"
 PAPERLESS_AI_LLM_BACKEND: openai-like
 PAPERLESS_AI_LLM_ENDPOINT: http://llama-cpp.ai.svc.cluster.local:8080/v1
-PAPERLESS_AI_LLM_MODEL: gemma4-12b-mtp
+PAPERLESS_AI_LLM_MODEL: qwen3.5-9b
 PAPERLESS_AI_LLM_API_KEY: sk-no-key-required
 PAPERLESS_AI_LLM_REQUEST_TIMEOUT: "300"
 PAPERLESS_AI_LLM_ALLOW_INTERNAL_ENDPOINTS: "true"
-PAPERLESS_AI_LLM_EXTRA_PARAMS: '{"reasoning_effort":"none"}'
+PAPERLESS_AI_LLM_EXTRA_PARAMS: '{"temperature": 0.6}'
 PAPERLESS_AI_LLM_EMBEDDING_BACKEND: openai-like
 PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT: http://llama-cpp.ai.svc.cluster.local:8080/v1
 PAPERLESS_AI_LLM_EMBEDDING_MODEL: bge-m3
@@ -92,32 +92,31 @@ Why these values:
   `/v1` API, while the Ollama backend expects Ollama's own API.
 - The endpoint is the in-cluster Service, not `llama.teamg.app`: Paperless runs
   inside the cluster, so the extra DNS and TLS hop buys nothing.
-- `gemma4-12b-mtp` is the section name in
-  [`models-preset.ini`](../../ai/llama.cpp/models-preset.ini), and
-  therefore the model id in `/v1/models`. There are no aliases; do not use the
-  historical `gemma4-12b-q6` name. The `-mtp` suffix is now historical: MTP
-  speculative decoding is disabled in the preset because it made Gemma 4 tool
-  calls (these very suggestions) malformed. See the llama.cpp
-  [README](../../ai/llama.cpp/README.md) and upstream llama.cpp #32561.
+- `qwen3.5-9b` is the section name in
+  [`models-preset.ini`](../../ai/llama.cpp/models-preset.ini), and therefore the
+  model id in `/v1/models`. It replaced `gemma4-12b-mtp`, whose `peg-gemma4`
+  tool-call grammar produced malformed arguments (upstream llama.cpp #32561);
+  Qwen3.5 uses the standard JSON tool-call path, which is reliable.
 - `sk-no-key-required` is a placeholder. `llama-server` is started without
   `--api-key` and ignores `Authorization`; Paperless would fall back to `fake`
   anyway, so this is documentation, not a secret.
-- `reasoning_effort: none` turns off Gemma 4's thinking. llama.cpp returns the
-  reasoning in `reasoning_content`, but Paperless sends a tool-call request and
-  reads only `tool_calls`; leaving thinking on spends tokens before every
-  suggestion. This was verified through Paperless's own `AIClient`.
+- `temperature: 0.6` overrides llama-index's default of 0.1. Qwen3.5 guidance is
+  explicit: greedy (near-zero) decoding causes repetitions, so the higher
+  temperature is required. Non-thinking is forced server-side with
+  `reasoning = off` in the preset — it cannot be passed here, because
+  openai-python rejects unknown request fields like `chat_template_kwargs`.
 - `PAPERLESS_AI_LLM_CONTEXT_SIZE` is left at its default of 8192. Paperless
   truncates suggestion text to 4000 characters, and 8192 is the prompt budget
-  for RAG; the model server itself keeps Gemma's full 131072-token context.
+  for RAG; the model server keeps a 16384-token context for headroom.
 - `bge-m3` is the embedding preset, not a second chat model. It uses
   `pooling = cls` and an 8192-token context; Paperless' 1024-token chunks fit.
   Do not point `PAPERLESS_AI_LLM_MODEL` at it.
 - `PAPERLESS_AI_LLM_EMBEDDING_CHUNK_SIZE` 1024 is safe for bge-m3's 8192-token
   context. A smaller embedding model with a 512-token limit would need this
   lowered.
-- The 300 s timeout covers a cold model reload. With `--models-max 2` Gemma and
-  bge-m3 stay resident together, so embedding requests no longer evict the chat
-  model; a request for a third model still would.
+- The 300 s timeout covers a cold model reload. With `--models-max 2` the chat
+  model and bge-m3 stay resident together, so embedding requests no longer evict
+  the chat model; a request for a third model still would.
 
 `PAPERLESS_AI_LLM_ALLOW_INTERNAL_ENDPOINTS` defaults to `true`, but it is set
 explicitly because the endpoint resolves to a ClusterIP. Do not set it to
@@ -170,7 +169,7 @@ Both models should be `loaded` and reachable from Paperless:
 ```sh
 kubectl -n ai exec deploy/llama.cpp -- curl -s localhost:8080/v1/models \
   | jq -r '.data[] | "\(.id) \(.status.value)"'
-# gemma4-12b-mtp loaded
+# qwen3.5-9b loaded
 # bge-m3 loaded
 
 kubectl -n paperless-ngx exec deploy/paperless-ngx -- \
@@ -211,25 +210,14 @@ answer. A timeout usually means the model was swapped out and is reloading.
 - **One request per model at a time.** Both presets run `parallel = 1`, so
   suggestions serialize against each other and embedding requests serialize
   against each other. The two models are separate processes, so an embedding
-  request does not wait behind a Gemma suggestion.
-- **Tight VRAM budget.** Gemma at 131072, Whisper and bge-m3 Q8_0 leave roughly
-  0.2–0.6 GiB free at Gemma's worst-case peak, and can approach zero once driver
-  and compute overheads are counted. Do not add a third model to the router and
-  check `nvidia-smi` after rollout. Disabling the MTP drafter freed ~444 MiB,
-  so the budget is less tight than it was, but is still not room for a third
-  model.
-- **Tool-call reliability.** Suggestions are unreliable because llama.cpp's
-  Gemma 4 tool-call grammar (`peg-gemma4`) rejects the model's natural
-  JSON-quoted string values. At the low temperature Paperless sends (0.1) the
-  model falls into a low-entropy loop that the server's loop guard aborts as a
-  `500`; otherwise string fields come back as a bool/number/null
-  (`ValidationError`). This is upstream llama.cpp #32561 and is **not
-  config-fixable** — disabling MTP and sweeping `temperature`/`reasoning_effort`
-  did not remove it. Retry is the workaround until the grammar fix (#34228)
-  ships.
-- **Cold starts.** `load-on-startup = 1` keeps both models resident, but a
-  request for a third model can evict the least-recently-used one. The first
-  request after that waits for the reload.
+  request does not wait behind a chat-model suggestion.
+- **VRAM budget.** Qwen3.5-9B Q6_K at 16384 (~8.5 GiB), Whisper and bge-m3 Q8_0
+  leave roughly 4 GiB free with everything resident — about double the margin
+  the old Gemma 4 12B @ 131072 (~10.4 GiB) left. Still no room for a third
+  model; check `nvidia-smi` after rollout.
+- **Cold starts.** `load-on-startup = 1` keeps the chat model and bge-m3
+  resident, but a request for a third model can evict the least-recently-used
+  one. The first request after that waits for the reload.
 - **Privacy.** Enabling AI sends OCR text to the configured backend. Here that
   backend is in-cluster; no document content leaves the cluster. Document text
   is still treated as untrusted input, and Paperless's system prompt tells the

@@ -17,8 +17,8 @@ chat. Both are served by the in-cluster `llama.cpp` router.
 | Edge       | IngressRoute `paperless-ngx`, Traefik `websecure`, `paperless.teamg.app`   |
 
 The model server is documented in
-[`llama.cpp.md`](../../ai/llama.cpp/README.md): Gemma 4 12B Q4_K_M with the MTP
-speculative-decoding drafter at 131072-token context, plus `bge-m3` for
+[`llama.cpp.md`](../../ai/llama.cpp/README.md): Gemma 4 12B Q4_K_M at
+131072-token context (MTP speculative decoding disabled), plus `bge-m3` for
 embeddings. `--models-max 2` keeps both resident.
 
 ## Authentication

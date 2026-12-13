@@ -218,11 +218,15 @@ answer. A timeout usually means the model was swapped out and is reloading.
   check `nvidia-smi` after rollout. Disabling the MTP drafter freed ~444 MiB,
   so the budget is less tight than it was, but is still not room for a third
   model.
-- **Tool-call reliability.** Suggestions occasionally fail with a
-  `ValidationError` (a string field comes back as a bool/number) because
-  llama.cpp's Gemma 4 tool-call grammar maps `type: string` to a generic value.
-  This is upstream llama.cpp #32561, not a misconfiguration here; retry is the
-  workaround until the grammar fix ships.
+- **Tool-call reliability.** Suggestions are unreliable because llama.cpp's
+  Gemma 4 tool-call grammar (`peg-gemma4`) rejects the model's natural
+  JSON-quoted string values. At the low temperature Paperless sends (0.1) the
+  model falls into a low-entropy loop that the server's loop guard aborts as a
+  `500`; otherwise string fields come back as a bool/number/null
+  (`ValidationError`). This is upstream llama.cpp #32561 and is **not
+  config-fixable** — disabling MTP and sweeping `temperature`/`reasoning_effort`
+  did not remove it. Retry is the workaround until the grammar fix (#34228)
+  ships.
 - **Cold starts.** `load-on-startup = 1` keeps both models resident, but a
   request for a third model can evict the least-recently-used one. The first
   request after that waits for the reload.

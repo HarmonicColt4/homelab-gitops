@@ -21,6 +21,12 @@ spec:
             matchType: "="
             value: KubeCPUOvercommit
         continue: false
+      - receiver: blackhole
+        matchers:
+          - name: alertname
+            matchType: "="
+            value: KubeMemoryOvercommit
+        continue: false
 
   receivers:
     - name: discord

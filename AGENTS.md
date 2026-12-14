@@ -21,7 +21,7 @@ yamllint .
 - `<path>` is an app (`fluxcd/apps/<group>/<app>`, `fluxcd/apps/truecharts/<app>`) or a Flux path (`fluxcd/apps`, `fluxcd/infrastructure/controllers`, ...).
 - `--load-restrictor LoadRestrictionsNone` is required because `configurations:` references `fluxcd/kustomizeconfig.yml` from outside the built directory.
 - `fluxcd/cluster/` must **not** contain a `kustomization.yaml`; Flux auto-generates one from every YAML in that directory. `kustomize build fluxcd/cluster` therefore fails by design — never "fix" it by adding the file.
-- The `flux`, `terraform` and `unifi-mcp` binaries are Homebrew-installed and on `PATH` in every shell (interactive, login, SSH and agent tool shells), so call them by name. `kubectl`, `talosctl`, `helm`, `sops`, `age` and `yq` come from pacman. `opencode.json` wires Flux, Garage, Kubernetes, Talos and UniFi MCP servers.
+- The `flux`, `terraform` and `unifi-mcp` binaries are Homebrew-installed and on `PATH` in every shell (interactive, login, SSH and agent tool shells), so call them by name from a shell. `opencode.json` must use absolute `/home/linuxbrew/.linuxbrew/bin/...` paths for `flux-operator-mcp` and `unifi-mcp`: OpenCode's shared background service starts with a minimal `PATH` (`/usr/local/bin:/usr/bin`). `kubectl`, `talosctl`, `helm`, `sops`, `age` and `yq` come from pacman. `opencode.json` wires the Flux, Garage, Gitea, Kubernetes, Talos and UniFi MCP servers (plus browse and Infisical).
 - `yamllint` is configured by the root `.yamllint.yml` and enforced by both the `.pre-commit-config.yaml` hook (`pre-commit install`) and the Gitea Actions `yamllint` workflow on PRs and pushes to `main`. Encrypted `*.enc.yml` files and generated configs are excluded; match the surrounding YAML style where the linter is permissive.
 
 ## Non-obvious rules
@@ -47,6 +47,15 @@ yamllint .
 - TrueNAS is reached with `ssh ts` (`truenas.essome.internal`). The host and its Docker-backed Apps are managed by TrueNAS, not Flux; only the Traefik `ExternalName` service and IngressRoutes under `fluxcd/infrastructure/configs/traefik/` are GitOps-managed. The TrueNAS API key is stored outside the repo at `~/.config/truenas/api-key` (mode `0600`, owner `gpenda`) and must never be committed. TrueNAS is not exposed as an MCP server.
 - The local `unifi` MCP server talks to the UniFi OS Server console directly at `https://10.25.25.4` (self-signed certificate pinned via `UNIFI_TLS_FINGERPRINT` in `opencode.json`). It is write-capable, including deletes; its API key is stored outside the repo at `~/.config/unifi/api-key` (mode `0600`, owner `gpenda`) and must never be committed.
 - TrueCharts values: fetch upstream before overriding — `charts/library/common/values.yaml` and `charts/stable/<chart>/values.yaml` from `trueforge-org/truecharts` (raw `master` branch).
+
+## MCP servers
+
+- MCP servers are workstation-hosted, not cluster workloads: `fluxcd/apps/ai` (including `mcp/*`) was removed upstream in `a0e3b0d`; do not re-add it.
+- They run as a local Docker Compose stack at `~/mcp/compose.yaml` (outside this repo) with tokens in `~/mcp/.env` (0600). Every port is bound to `127.0.0.1`: `gitea` 18081, `mealie` 18082, `linkedin` 18083, `actual` 18084 (**`/http`**), `wger` 18085, `paperless` 18086, `garage` 18088, `kubernetes` 18100 (`/mcp`).
+- `opencode.json` uses `gitea` (from the global config), `garage` and `kubernetes` as `remote` loopback URLs with `"oauth": false`; the other five are not configured for OpenCode. `kubernetes` mounts `~/.kube/config` read-only (`KUBECONFIG=/kubeconfig`) under `user: "1000:1000"`.
+- Hermes (`~/.hermes/config.yaml`, outside the repo) uses `mealie`, `linkedin`, `actual`, `wger` and `paperless` via the same loopback URLs; `linkedin`, `actual`, `wger` and `paperless` carry `Authorization: Bearer` headers. Hermes intentionally does not configure `gitea`, `kubernetes` or `garage`.
+- Server quirks baked into the compose file: `mealie` must override `entrypoint` (not `command`) to switch from stdio to HTTP; `paperless` in HTTP mode requires a per-client `Authorization: Bearer <paperless token>` and an exact `host:port` in `MCP_ALLOWED_HOSTS`.
+- `~/mcp/compose.yaml` is outside the repo, so Renovate does not track its image tags. The old `garage-mcp.service` systemd unit was removed; rollback copies live in `~/mcp/legacy/`.
 
 ## Talos / Terraform
 

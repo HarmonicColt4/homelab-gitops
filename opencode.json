@@ -5,7 +5,7 @@
       "flux": {
         "type": "local",
         "command": [
-          "flux-operator-mcp",
+          "/home/linuxbrew/.linuxbrew/bin/flux-operator-mcp",
           "serve",
           "-n",
           "flux-system"
@@ -16,11 +16,8 @@
       },
       "garage": {
         "type": "remote",
-        "url": "https://garage-mcp.teamg.app/mcp",
-        "oauth": false,
-        "headers": {
-          "Authorization": "Basic {env:GARAGE_MCP_BASIC_AUTH}"
-        }
+        "url": "http://127.0.0.1:18088/mcp",
+        "oauth": false
       },
       "infisical": {
         "type": "local",
@@ -39,7 +36,8 @@
       },
       "kubernetes": {
         "type": "remote",
-        "url": "https://k8s-mcp.teamg.app/mcp"
+        "url": "http://127.0.0.1:18100/mcp",
+        "oauth": false
       },
       "talos": {
         "type": "local",
@@ -53,7 +51,7 @@
       "unifi": {
         "type": "local",
         "command": [
-          "unifi-mcp"
+          "/home/linuxbrew/.linuxbrew/bin/unifi-mcp"
         ],
         "environment": {
           "UNIFI_URL": "https://10.25.25.4",

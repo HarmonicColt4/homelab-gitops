@@ -5,6 +5,5 @@ resources:
   - garage.yml
   - gitea.yml
   - jellyfin.yml
-  - sunshine.yml
   - truenas.yml
   - qbit.yml

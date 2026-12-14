@@ -6,7 +6,10 @@ metadata:
   labels:
     app: llama.cpp
 spec:
-  replicas: 1
+  # Scaled to 0 for the beast decommission: beast was the only node with
+  # nvidia.com/gpu and the models PV is pinned to it. Nothing runs here until
+  # a GPU node exists again; the manifests are kept untouched.
+  replicas: 0
   strategy:
     type: Recreate
   selector:

@@ -6,7 +6,9 @@ metadata:
   labels:
     app: whisper
 spec:
-  replicas: 1
+  # Scaled to 0 for the beast decommission: beast was the only node with
+  # nvidia.com/gpu. Restore to 1 only if a GPU node rejoins the cluster.
+  replicas: 0
   # The model cache is a ReadWriteOnce volume. A rolling update would try to
   # attach the same claim to two pods at once and deadlock on a multi-attach,
   # so the old pod must release it before the new one starts.

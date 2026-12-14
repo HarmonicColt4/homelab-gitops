@@ -210,7 +210,7 @@ NAS.
 
 | Group                                  | Contents                                                                         |
 | -------------------------------------- | -------------------------------------------------------------------------------- |
-| [`ai`](fluxcd/apps/ai)                 | `llama.cpp`, `whisper`, `hermes-agent`, `searxng`, and MCP servers `actual-mcp`, `garage-mcp`, `gitea-mcp`, `kubernetes-mcp`, `linkedin-mcp`, `mealie-mcp`, `paperless-mcp`, `wger-mcp`. |
+| [`ai`](fluxcd/apps/ai)                 | `llama.cpp`, `whisper`, `searxng`, and the `garage-mcp` MCP server.               |
 | `calibre-web`                          | Calibre-Web NextGen ebook library at `books.teamg.app`; library on TrueNAS.      |
 | `mealie`                               | Mealie recipe manager.                                                           |
 | `opencloud`                            | OpenCloud file management and collaboration, at `cloud.teamg.app`.               |
@@ -222,15 +222,12 @@ NAS.
 Operational guides live next to the workload manifests they describe:
 [`calibre-web`](fluxcd/apps/calibre-web/README.md),
 [`garage-mcp`](fluxcd/apps/ai/mcp/garage/README.md),
-[`hermes-agent`](fluxcd/apps/ai/hermes-agent/README.md),
-[`linkedin-mcp`](fluxcd/apps/ai/mcp/linkedin-mcp/README.md),
 [`llama.cpp`](fluxcd/apps/ai/llama.cpp/README.md),
 [`opencloud`](fluxcd/apps/opencloud/README.md),
 [`paperless-ngx`](fluxcd/apps/truecharts/paperless-ngx/README.md),
 [`postgres`](fluxcd/apps/truecharts/postgres/README.md),
 [`searxng`](fluxcd/apps/ai/searxng/README.md),
 [`whisper`](fluxcd/apps/ai/whisper/README.md),
-[`wger`](fluxcd/apps/ai/mcp/wger-mcp/README.md),
 [`windows-exporter`](fluxcd/infrastructure/monitoring/kube-prometheus-stack/README.md).
 
 ## Validation

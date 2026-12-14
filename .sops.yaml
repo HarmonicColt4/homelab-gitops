@@ -149,24 +149,6 @@ creation_rules:
   - path_regex: ^fluxcd/apps/opencloud/secrets/.*\.yml$
     age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
 
-  # Mealie MCP - encrypt the Mealie API token in the env file
-  - path_regex: ^fluxcd/apps/ai/mcp/mealie-mcp/secrets/.*\.env$
-    encrypted_regex: API_TOKEN
-    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
-    mac_only_encrypted: true
-
-  # Paperless MCP - encrypt the Paperless API token in the env file
-  - path_regex: ^fluxcd/apps/ai/mcp/paperless-mcp/secrets/.*\.env$
-    encrypted_regex: PAPERLESS_TOKEN
-    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
-    mac_only_encrypted: true
-
-  # Wger MCP - encrypt the wger.de API key and the shared MCP bearer token
-  - path_regex: ^fluxcd/apps/ai/mcp/wger-mcp/secrets/.*\.env$
-    encrypted_regex: ^(WGER_API_KEY|MCP_STATIC_TOKEN)$
-    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
-    mac_only_encrypted: true
-
   # SearXNG - encrypt the Flask secret key in the env file
   - path_regex: ^fluxcd/apps/ai/searxng/secrets/.*\.env$
     encrypted_regex: SEARXNG_SECRET
@@ -176,32 +158,6 @@ creation_rules:
   # Whisper ASR - encrypt the API key in the env file
   - path_regex: ^fluxcd/apps/ai/whisper/secrets/.*\.env$
     encrypted_regex: API_KEY
-    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
-    mac_only_encrypted: true
-
-  # Hermes Agent - encrypt the API bearer key, the OIDC client credentials, the
-  # Whisper ASR key the STT config references as ${WHISPER_API_KEY}, and one
-  # client token per MCP server the managed config authenticates to
-  # (${LINKEDIN_MCP_TOKEN}, ${ACTUAL_MCP_TOKEN}, ${WGER_MCP_TOKEN},
-  # ${PAPERLESS_MCP_TOKEN}), plus the OpenCode Go API key
-  # the model provider reads as ${OPENCODE_GO_API_KEY}. Every key the app
-  # consumes must be listed here: an unlisted key is written to disk in
-  # plaintext and committed as-is.
-  - path_regex: ^fluxcd/apps/ai/hermes-agent/secrets/.*\.env$
-    # Pocket-ID issues a public PKCE client, so there is no client secret.
-    encrypted_regex: (API_SERVER_KEY|HERMES_DASHBOARD_OIDC_CLIENT_ID|WHISPER_API_KEY|LINKEDIN_MCP_TOKEN|ACTUAL_MCP_TOKEN|WGER_MCP_TOKEN|PAPERLESS_MCP_TOKEN|OPENCODE_GO_API_KEY)
-    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
-    mac_only_encrypted: true
-
-  # LinkedIn MCP - encrypt the HTTP bearer token in the env file
-  - path_regex: ^fluxcd/apps/ai/mcp/linkedin-mcp/secrets/.*\.env$
-    encrypted_regex: LINKEDIN_MCP_HTTP_TOKEN
-    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
-    mac_only_encrypted: true
-
-  # Gitea MCP - encrypt the Gitea access token in the env file
-  - path_regex: ^fluxcd/apps/ai/mcp/gitea-mcp/secrets/.*\.env$
-    encrypted_regex: GITEA_ACCESS_TOKEN
     age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
     mac_only_encrypted: true
 
@@ -216,13 +172,6 @@ creation_rules:
   # key to be named exactly "users".
   - path_regex: ^fluxcd/apps/ai/mcp/garage/secrets/basic-auth\.enc\.yml$
     encrypted_regex: ^users$
-    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
-    mac_only_encrypted: true
-
-  # Actual MCP - encrypt the Actual server password, the budget sync ID and the
-  # HTTP bearer token in the env file
-  - path_regex: ^fluxcd/apps/ai/mcp/actual-mcp/secrets/.*\.env$
-    encrypted_regex: (ACTUAL_PASSWORD|ACTUAL_BUDGET_PASSWORD|ACTUAL_BUDGET_SYNC_ID|MCP_SSE_AUTHORIZATION)
     age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
     mac_only_encrypted: true
 

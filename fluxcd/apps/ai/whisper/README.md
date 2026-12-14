@@ -136,37 +136,27 @@ Kubernetes probes therefore use an `exec` handler that sends
 
 ## Rotating the API key
 
-The key is shared by Speaches and Hermes (`WHISPER_API_KEY`). Rotate both in one
-change so the gateway does not 401 between reconciles:
+The key is shared by Speaches and any in-cluster client that reads
+`WHISPER_API_KEY` (the Hermes gateway used to; it now runs off-cluster with its
+own STT configuration, so only the in-cluster consumers need updating):
 
 ```sh
-# 1. Generate a new key and re-encrypt the Whisper secret.
+# Generate a new key and re-encrypt the Whisper secret.
 NEW_KEY="$(openssl rand -hex 32)"
 printf 'API_KEY=%s\n' "$NEW_KEY" > /tmp/whisper.env
 sops --encrypt --input-type dotenv --output-type dotenv \
   --filename-override fluxcd/apps/ai/whisper/secrets/enc.env \
   /tmp/whisper.env > fluxcd/apps/ai/whisper/secrets/enc.env
 
-# 2. Update the Hermes copy.
-sops --decrypt --input-type dotenv --output-type dotenv \
-  fluxcd/apps/ai/hermes-agent/secrets/enc.env > /tmp/hermes.env
-sed -i "s/^WHISPER_API_KEY=.*/WHISPER_API_KEY=$NEW_KEY/" /tmp/hermes.env
-sops --encrypt --input-type dotenv --output-type dotenv \
-  --filename-override fluxcd/apps/ai/hermes-agent/secrets/enc.env \
-  /tmp/hermes.env > fluxcd/apps/ai/hermes-agent/secrets/enc.env
-
-rm -f /tmp/whisper.env /tmp/hermes.env
+rm -f /tmp/whisper.env
 ```
 
-Commit, push and let Flux reconcile. Both Deployments are `Recreate`, so the
-rotation restarts them; in-flight Hermes sessions are lost.
+Commit, push and let Flux reconcile. The Speaches Deployment is `Recreate`, so
+the rotation restarts it; in-flight transcription requests are lost.
 
-## Hermes wiring
+## Off-cluster consumers
 
-[`config.yml`](../hermes-agent/config.yml) sets
-`stt.provider: openai` with the in-cluster base URL and
-`api_key: ${WHISPER_API_KEY}`. The key must be explicit: a private `base_url`
-with no `api_key` resolves to the literal placeholder `not-needed`, which a
-keyed Speaches rejects with 401. `voice.client_direct: false` forces the
-gateway to relay audio, so mobile clients work without reaching the service
-directly.
+Hermes runs off-cluster now, with its own host-local STT configuration, so it
+does not read this secret. Any in-cluster client that does needs the key
+explicit: a private `base_url` with no `api_key` resolves to the literal
+placeholder `not-needed`, which a keyed Speaches rejects with 401.

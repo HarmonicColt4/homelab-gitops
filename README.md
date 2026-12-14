@@ -8,7 +8,7 @@ Everything the cluster runs is declared here and reconciled by Flux. There is no
 application code, package manager or test suite — "build" means render manifests
 and "test" means dry-run apply.
 
-Cluster `teamg`: control plane `rpi5`, workers `hedy` and `beast`, endpoint
+Cluster `teamg`: control plane `rpi5` and worker `hedy`, endpoint
 `k8s.essome.internal`.
 
 ## Layout
@@ -17,7 +17,7 @@ Cluster `teamg`: control plane `rpi5`, workers `hedy` and `beast`, endpoint
 | -------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | [`fluxcd/`](fluxcd)              | Flux GitOps configuration: `apps`, `infrastructure` (controllers, configs, iam, monitoring), `cluster`. |
 | [`talos/`](talos)                | Talos machine configuration for the `home` cluster (extensions, patches, secrets).                      |
-| [`terraform/`](terraform)        | Talos schematic and node modules, plus the `talos-clusters/home` root module. Proxmox is no longer used; `beast` is bare metal. |
+| [`terraform/`](terraform)        | Talos schematic and node modules, plus the `talos-clusters/home` root module. Proxmox is no longer used; the root module is reference-only. |
 | Per-app guides                   | Operational `README.md` files next to each workload's manifests under [`fluxcd/`](fluxcd).              |
 | [`.gitea/`](.gitea)              | Gitea Actions workflows (YAML lint and container-image upgrades) plus a composite action.               |
 | [`renovate.json`](renovate.json) | Renovate configuration covering both Flux and Talos dependencies.                                       |
@@ -208,7 +208,6 @@ NAS.
 
 | Group                                  | Contents                                                                         |
 | -------------------------------------- | -------------------------------------------------------------------------------- |
-| [`ai`](fluxcd/apps/ai)                 | `llama.cpp`, `whisper`.                                                         |
 | `calibre-web`                          | Calibre-Web NextGen ebook library at `books.teamg.app`; library on TrueNAS.      |
 | `mealie`                               | Mealie recipe manager.                                                           |
 | `opencloud`                            | OpenCloud file management and collaboration, at `cloud.teamg.app`.               |
@@ -219,11 +218,9 @@ NAS.
 
 Operational guides live next to the workload manifests they describe:
 [`calibre-web`](fluxcd/apps/calibre-web/README.md),
-[`llama.cpp`](fluxcd/apps/ai/llama.cpp/README.md),
 [`opencloud`](fluxcd/apps/opencloud/README.md),
 [`paperless-ngx`](fluxcd/apps/truecharts/paperless-ngx/README.md),
 [`postgres`](fluxcd/apps/truecharts/postgres/README.md),
-[`whisper`](fluxcd/apps/ai/whisper/README.md),
 [`windows-exporter`](fluxcd/infrastructure/monitoring/kube-prometheus-stack/README.md).
 
 ## Validation
@@ -268,8 +265,7 @@ strips the required `---` document marker, and SOPS/Flux already parse them.
 
 - Both projects retain their original commit history (imported with `git subtree`).
 - [`talos/clusters/home/README.md`](talos/clusters/home/README.md) documents the
-  manual `talosctl` patch workflow used for every node. `beast` is bare metal,
-  installed via its `UnattendedInstallConfig` and the Talos metal installer.
+  manual `talosctl` patch workflow used for every node.
   [`terraform/`](terraform) still contains the legacy Proxmox VM provisioning
   (module and root module wiring); Proxmox is no longer in use. Keep the patch
   files and any Terraform node configuration in sync when node configuration

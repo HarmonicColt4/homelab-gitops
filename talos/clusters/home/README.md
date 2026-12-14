@@ -1,10 +1,9 @@
 # Talos Cluster Information
 
-One control plane node and two worker nodes:
+One control plane node and one worker node:
 
 - `rpi5` — control plane
 - `hedy` — worker
-- `beast` — worker
 
 **Endpoint**: `k8s.essome.internal`
 **Cluster Name**: `teamg`
@@ -57,12 +56,6 @@ For `hedy` specifically:
 talosctl machineconfig patch configs/worker.yaml --patch @patches/common/metrics.yml --patch @patches/hedy.yml --output configs/hedy.yml
 ```
 
-For `beast` specifically:
-
-```
-talosctl machineconfig patch configs/worker.yaml --patch @patches/common/metrics.yml --patch @patches/beast.yml --output configs/beast.yml
-```
-
 ## Apply Configs
 
 ```
@@ -92,7 +85,7 @@ talosctl upgrade-k8s --to <version>
 ## Historical: hedy migration
 
 `hedy` was migrated from control plane to worker. The current state is a single control plane
-(`rpi5`) with workers `hedy` and `beast`. The old migration steps are no longer applicable.
+(`rpi5`) with worker `hedy`. The old migration steps are no longer applicable.
 
 ## Migrating to Cilium (kube-proxy replacement)
 
@@ -118,7 +111,7 @@ Cutover order:
 
 1. Apply the updated control plane machine config to `rpi5` (the manual
    `talosctl machineconfig patch` workflow above, including `patches/cilium.yml`).
-   Workers (`hedy`, `beast`) need no change.
+   Workers (`hedy`) need no change.
 2. Merge the Cilium manifests so Flux installs Cilium (or `kubectl apply` the
    rendered manifest) immediately after the config change.
 3. Restart workloads so pods obtain Cilium IPs.

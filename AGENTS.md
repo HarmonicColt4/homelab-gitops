@@ -50,10 +50,10 @@ yamllint .
 
 ## Talos / Terraform
 
-- Cluster `teamg`: control plane `rpi5`, workers `hedy` and `beast`, endpoint `k8s.essome.internal`.
+- Cluster `teamg`: control plane `rpi5` and worker `hedy`, endpoint `k8s.essome.internal`.
 - Manual node workflow is in `talos/clusters/home/README.md`: patch `configs/{controlplane,worker}.yaml`, then `talosctl apply-config --insecure`. `patches/cilium.yml` is control-plane-only — never apply it to a worker.
 - `talos/clusters/home/patches/rpi5.yml` also clears `node.kubernetes.io/exclude-from-external-load-balancers` so the control plane remains a LoadBalancer endpoint if the workers are down. Keep that deletion in the per-node patch — do not move it back to a shared control-plane patch.
 - Terraform patch order (later wins): `common_patches` → `controlplane_patches` → `<node>.yml`.
-- Terraform root module is `terraform/talos-clusters/home`; reusable modules are in `terraform/modules/`. Proxmox is no longer used: the root module still wires `modules/proxmox/vm` and is reference-only. Do not assume `terraform apply` provisions `beast`; use the manual `talosctl` workflow and keep the patch files in sync.
+- Terraform root module is `terraform/talos-clusters/home`; reusable modules are in `terraform/modules/`. Proxmox is no longer used: the root module still wires `modules/proxmox/vm` and is reference-only. Do not assume `terraform apply` provisions a live node; use the manual `talosctl` workflow and keep the patch files in sync.
 - `talos_secrets_file` points at the decrypted, gitignored `secrets.yml` — produce it with `sops -d talos/clusters/home/secrets.enc.yml > talos/clusters/home/secrets.yml`.
 - `terraform/talos-clusters/home/terraform.tfvars` selects the node: `node_name`, `machine_type`, `talos_schematic_file` and `disks`. The variable defaults (schematic `nuc11.yml`, node `beast`) are overridden there. Terraform's `version.tf` pins `1.17.2` and uses the `garage` S3 backend profile.

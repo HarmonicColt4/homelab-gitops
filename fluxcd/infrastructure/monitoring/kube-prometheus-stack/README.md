@@ -51,7 +51,7 @@ Get-NetFirewallRule -DisplayName windows_exporter |
 ```
 
 Leave the allow-list at the whole node subnet: Prometheus may be rescheduled
-to any of `beast` (`.172`), `rpi5` (`.186`) or `hedy` (`.191`).
+to either `rpi5` (`.186`) or `hedy` (`.191`).
 
 ## Prometheus and Grafana
 

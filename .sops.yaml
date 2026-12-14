@@ -82,12 +82,6 @@ creation_rules:
     age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
     mac_only_encrypted: true
 
-  # AI apps - encrypt llama.cpp secrets env file
-  - path_regex: ^fluxcd/apps/ai/llama\.cpp/secrets/.*\.env$
-    encrypted_regex: HF_TOKEN
-    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
-    mac_only_encrypted: true
-
   # Infrastructure configs - encrypt enc.yml files
   - path_regex: ^fluxcd/infrastructure/configs/.*enc\.yml$
     encrypted_regex: ^(data|stringData)$
@@ -148,12 +142,6 @@ creation_rules:
   # OpenCloud - the whole /etc/opencloud config (opencloud.yaml, csp.yaml) is one Secret
   - path_regex: ^fluxcd/apps/opencloud/secrets/.*\.yml$
     age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
-
-  # Whisper ASR - encrypt the API key in the env file
-  - path_regex: ^fluxcd/apps/ai/whisper/secrets/.*\.env$
-    encrypted_regex: API_KEY
-    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
-    mac_only_encrypted: true
 
   # Talos - encrypt the whole machine secrets file (no encrypted_regex: every
   # value in it is sensitive). Merged from talos/clusters/home/.sops.yaml.

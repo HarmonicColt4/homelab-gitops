@@ -50,16 +50,6 @@
         ],
         "protocol": "legacy"
       },
-      "truenas": {
-        "type": "local",
-        "command": [
-          "truenas-mcp"
-        ],
-        "environment": {
-          "TRUENAS_URL": "https://truenas.essome.internal",
-          "TRUENAS_API_KEY": "{env:TRUENAS_API_KEY}"
-        }
-      },
       "unifi": {
         "type": "local",
         "command": [

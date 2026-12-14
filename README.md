@@ -208,7 +208,7 @@ NAS.
 
 | Group                                  | Contents                                                                         |
 | -------------------------------------- | -------------------------------------------------------------------------------- |
-| [`ai`](fluxcd/apps/ai)                 | `llama.cpp`, `whisper`, `searxng`.                                              |
+| [`ai`](fluxcd/apps/ai)                 | `llama.cpp`, `whisper`.                                                         |
 | `calibre-web`                          | Calibre-Web NextGen ebook library at `books.teamg.app`; library on TrueNAS.      |
 | `mealie`                               | Mealie recipe manager.                                                           |
 | `opencloud`                            | OpenCloud file management and collaboration, at `cloud.teamg.app`.               |
@@ -223,7 +223,6 @@ Operational guides live next to the workload manifests they describe:
 [`opencloud`](fluxcd/apps/opencloud/README.md),
 [`paperless-ngx`](fluxcd/apps/truecharts/paperless-ngx/README.md),
 [`postgres`](fluxcd/apps/truecharts/postgres/README.md),
-[`searxng`](fluxcd/apps/ai/searxng/README.md),
 [`whisper`](fluxcd/apps/ai/whisper/README.md),
 [`windows-exporter`](fluxcd/infrastructure/monitoring/kube-prometheus-stack/README.md).
 

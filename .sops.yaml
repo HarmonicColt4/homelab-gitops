@@ -149,12 +149,6 @@ creation_rules:
   - path_regex: ^fluxcd/apps/opencloud/secrets/.*\.yml$
     age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
 
-  # SearXNG - encrypt the Flask secret key in the env file
-  - path_regex: ^fluxcd/apps/ai/searxng/secrets/.*\.env$
-    encrypted_regex: SEARXNG_SECRET
-    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
-    mac_only_encrypted: true
-
   # Whisper ASR - encrypt the API key in the env file
   - path_regex: ^fluxcd/apps/ai/whisper/secrets/.*\.env$
     encrypted_regex: API_KEY

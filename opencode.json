@@ -5,7 +5,7 @@
       "flux": {
         "type": "local",
         "command": [
-          "/home/linuxbrew/.linuxbrew/bin/flux-operator-mcp",
+          "flux-operator-mcp",
           "serve",
           "-n",
           "flux-system"
@@ -53,18 +53,17 @@
       "truenas": {
         "type": "local",
         "command": [
-          "/home/linuxbrew/.linuxbrew/bin/truenas-mcp"
+          "truenas-mcp"
         ],
         "environment": {
-          "TRUENAS_URL": "truenas.essome.internal",
-          "TRUENAS_API_USER": "gpenda",
-          "TRUENAS_API_KEY_FILE": "{env:HOME}/.config/truenas/api-key"
+          "TRUENAS_URL": "https://truenas.essome.internal",
+          "TRUENAS_API_KEY": "{env:TRUENAS_API_KEY}"
         }
       },
       "unifi": {
         "type": "local",
         "command": [
-          "/home/linuxbrew/.linuxbrew/bin/unifi-mcp"
+          "unifi-mcp"
         ],
         "environment": {
           "UNIFI_URL": "https://10.25.25.4",

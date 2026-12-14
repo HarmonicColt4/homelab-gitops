@@ -21,7 +21,7 @@ yamllint .
 - `<path>` is an app (`fluxcd/apps/<group>/<app>`, `fluxcd/apps/truecharts/<app>`) or a Flux path (`fluxcd/apps`, `fluxcd/infrastructure/controllers`, ...).
 - `--load-restrictor LoadRestrictionsNone` is required because `configurations:` references `fluxcd/kustomizeconfig.yml` from outside the built directory.
 - `fluxcd/cluster/` must **not** contain a `kustomization.yaml`; Flux auto-generates one from every YAML in that directory. `kustomize build fluxcd/cluster` therefore fails by design — never "fix" it by adding the file.
-- The `flux`, `terraform`, `truenas-mcp` and `unifi-mcp` binaries live in `/home/linuxbrew/.linuxbrew/bin`, which is not on the default non-interactive `PATH`; call the absolute path or prepend it. `kubectl` is available. `opencode.json` wires Flux, Garage, Kubernetes, Talos, TrueNAS and UniFi MCP servers.
+- The `flux`, `terraform`, `truenas-mcp` and `unifi-mcp` binaries are on `PATH` in every shell (interactive, login, SSH and agent tool shells), so call them by name; `flux`, `terraform` and `unifi-mcp` come from Homebrew, `truenas-mcp` from npm. `kubectl`, `talosctl`, `helm`, `sops`, `age` and `yq` come from pacman. `opencode.json` wires Flux, Garage, Kubernetes, Talos, TrueNAS and UniFi MCP servers; `truenas-mcp` takes its API key from `TRUENAS_API_KEY` in the OpenCode service environment.
 - `yamllint` is configured by the root `.yamllint.yml` and enforced by both the `.pre-commit-config.yaml` hook (`pre-commit install`) and the Gitea Actions `yamllint` workflow on PRs and pushes to `main`. Encrypted `*.enc.yml` files and generated configs are excluded; match the surrounding YAML style where the linter is permissive.
 
 ## Non-obvious rules

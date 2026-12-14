@@ -45,9 +45,7 @@ owns the host and its Docker-backed Apps; this repository only owns the Traefik
 routing that exposes them, in
 [`fluxcd/infrastructure/configs/traefik/`](fluxcd/infrastructure/configs/traefik/).
 There are no manifests for the apps below — change them in the TrueNAS UI or
-over SSH with `midclt` (for example `ssh ts 'midclt call app.query'`). See
-[`garage-mcp`](fluxcd/apps/ai/mcp/garage/README.md) for the app that also runs in
-the cluster.
+over SSH with `midclt` (for example `ssh ts 'midclt call app.query'`).
 
 ### System
 
@@ -81,7 +79,7 @@ App-specific notes:
   **Admin API on 30190**, not the S3 port 30188 or UI port 30186. Config and
   metadata are on the `fast` pool
   (`/mnt/fast/app-volumes/garage/{config,meta,snapshots}`), bucket data on
-  `/mnt/media/apps/garage`. See [`garage-mcp`](fluxcd/apps/ai/mcp/garage/README.md).
+  `/mnt/media/apps/garage`.
 - **`qbittorrent`** — config on `/mnt/fast/app-volumes/qbittorent` (note the
   misspelling in the actual path), downloads at `/mnt/media/downloads`, with
   additional torrent directories under
@@ -210,7 +208,7 @@ NAS.
 
 | Group                                  | Contents                                                                         |
 | -------------------------------------- | -------------------------------------------------------------------------------- |
-| [`ai`](fluxcd/apps/ai)                 | `llama.cpp`, `whisper`, `searxng`, and the `garage-mcp` MCP server.               |
+| [`ai`](fluxcd/apps/ai)                 | `llama.cpp`, `whisper`, `searxng`.                                              |
 | `calibre-web`                          | Calibre-Web NextGen ebook library at `books.teamg.app`; library on TrueNAS.      |
 | `mealie`                               | Mealie recipe manager.                                                           |
 | `opencloud`                            | OpenCloud file management and collaboration, at `cloud.teamg.app`.               |
@@ -221,7 +219,6 @@ NAS.
 
 Operational guides live next to the workload manifests they describe:
 [`calibre-web`](fluxcd/apps/calibre-web/README.md),
-[`garage-mcp`](fluxcd/apps/ai/mcp/garage/README.md),
 [`llama.cpp`](fluxcd/apps/ai/llama.cpp/README.md),
 [`opencloud`](fluxcd/apps/opencloud/README.md),
 [`paperless-ngx`](fluxcd/apps/truecharts/paperless-ngx/README.md),

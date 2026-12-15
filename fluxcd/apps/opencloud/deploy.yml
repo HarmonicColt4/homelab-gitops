@@ -45,7 +45,7 @@ spec:
             failureThreshold: 40
         # /etc/opencloud is a Secret, but the app expects a writable directory
         - name: config
-          image: opencloudeu/opencloud-rolling:9.2.0
+          image: opencloudeu/opencloud-rolling:9.3.0
           # the image defaults to USER 1000; the copy needs to set ownership
           securityContext:
             runAsUser: 0
@@ -170,7 +170,7 @@ spec:
               mountPath: /extensions
       containers:
         - name: opencloud
-          image: opencloudeu/opencloud-rolling:9.2.0
+          image: opencloudeu/opencloud-rolling:9.3.0
           securityContext:
             runAsUser: 568
             runAsGroup: 568

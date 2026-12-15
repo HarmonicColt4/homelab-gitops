@@ -61,6 +61,20 @@
           "UNIFI_ALLOW_DELETES": "true",
           "UNIFI_AUDIT_LOG": "{env:HOME}/.config/unifi/audit.jsonl"
         }
+      },
+      "unifi_ucg": {
+        "type": "local",
+        "command": [
+          "/home/linuxbrew/.linuxbrew/bin/unifi-mcp"
+        ],
+        "environment": {
+          "UNIFI_URL": "https://192.168.1.1",
+          "UNIFI_API_KEY_FILE": "{env:HOME}/.config/unifi/ucg-max/api-key",
+          "UNIFI_TLS_FINGERPRINT": "15:1C:8F:CC:ED:78:FD:5D:65:7C:E6:14:5E:97:8A:54:28:2F:D3:50:11:00:9B:4B:3B:E9:7D:26:CF:04:7D:36",
+          "UNIFI_ALLOW_WRITES": "true",
+          "UNIFI_ALLOW_DELETES": "true",
+          "UNIFI_AUDIT_LOG": "{env:HOME}/.config/unifi/ucg-max/audit.jsonl"
+        }
       }
     }
   }

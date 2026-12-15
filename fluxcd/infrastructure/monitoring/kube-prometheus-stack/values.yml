@@ -70,6 +70,15 @@ nodeExporter:
     darwin:
       enabled: false
 
+prometheus-node-exporter:
+  prometheus:
+    monitor:
+      relabelings:
+        - action: replace
+          sourceLabels:
+            - __meta_kubernetes_pod_node_name
+          targetLabel: instance
+
 prometheusOperator:
   enabled: true
 

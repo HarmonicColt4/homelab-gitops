@@ -5,8 +5,8 @@ namespace and is exposed at <https://paperless.teamg.app>. Since app 3.5.1 it
 has built-in AI features. This deployment uses `qwen3.5-9b` for AI-assisted
 suggestions (titles, tags, correspondents, document types, storage paths and
 dates) and `bge-m3` for the LLM index, similar-document retrieval and document
-chat. Both run as Docker containers on the CachyOS host `pc.essome.internal`
-(`~/qwen3.5-9b` and `~/bge-m3`), outside the cluster.
+chat. Both are served by one llama.cpp router container on the CachyOS host
+`pc.essome.internal` (`~/llama.cpp`), outside the cluster.
 
 | Item       | Value                                                                     |
 | ---------- | ------------------------------------------------------------------------- |
@@ -14,14 +14,16 @@ chat. Both run as Docker containers on the CachyOS host `pc.essome.internal`
 | Chart      | `truecharts/paperless-ngx` 18.6.3 (app 3.5.1)                             |
 | Values     | Secret `flux-system/paperless-ngx-values` (SOPS)                           |
 | Chat model | `http://pc.essome.internal:1234/v1`, alias `qwen3.5-9b`                   |
-| Embeddings | `http://pc.essome.internal:1235/v1`, alias `bge-m3` (`Q8_0`, 1024 dims)   |
+| Embeddings | `http://pc.essome.internal:1234/v1`, alias `bge-m3` (`Q8_0`, 1024 dims)   |
 | Edge       | IngressRoute `paperless-ngx`, Traefik `websecure`, `paperless.teamg.app`   |
 
-`qwen3.5-9b` is a `beellama.cpp` server (`Qwen3.5-9B-Q8_0-SINQ`, 65,536-token
-context, one slot) that unloads after 15 minutes idle and reloads in ~3 s;
-`bge-m3` is a second container of the same engine (`--embeddings --pooling cls`,
-8192-token context) that stays resident. Both are documented next to their
-compose files on the host (`~/qwen3.5-9b/README.md`, `~/bge-m3/README.md`).
+A single `beellama.cpp` router container serves both models from `models.ini`
+and autoloads each on its first request (neither loads at container startup).
+`qwen3.5-9b` (`Qwen3.5-9B-Q8_0-SINQ`, 65,536-token context, one slot) unloads
+after 15 minutes idle and reloads in ~3 s; `bge-m3`
+(`--embeddings --pooling cls`, 8192-token context) stays resident once loaded.
+Both model ids share the single router endpoint on port 1234; the `model` field
+routes each request. See `~/llama.cpp/README.md` on the host.
 
 ## Authentication
 
@@ -82,7 +84,7 @@ PAPERLESS_AI_LLM_REQUEST_TIMEOUT: "300"
 PAPERLESS_AI_LLM_ALLOW_INTERNAL_ENDPOINTS: "true"
 PAPERLESS_AI_LLM_EXTRA_PARAMS: '{"temperature": 0.6}'
 PAPERLESS_AI_LLM_EMBEDDING_BACKEND: openai-like
-PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT: http://pc.essome.internal:1235/v1
+PAPERLESS_AI_LLM_EMBEDDING_ENDPOINT: http://pc.essome.internal:1234/v1
 PAPERLESS_AI_LLM_EMBEDDING_MODEL: bge-m3
 PAPERLESS_AI_LLM_EMBEDDING_API_KEY: sk-no-key-required
 PAPERLESS_AI_LLM_EMBEDDING_CHUNK_SIZE: "1024"
@@ -92,15 +94,16 @@ Why these values:
 
 - `openai-like`, not `ollama`: `llama-server` exposes an OpenAI-compatible
   `/v1` API, while the Ollama backend expects Ollama's own API.
-- The endpoints are the two containers on `pc.essome.internal`, the CachyOS
-  workstation on the office LAN (10.13.25.172), reached by DNS from the cluster
-  without a Traefik hop. Both listen on `0.0.0.0` (ports 1234 and 1235) and ufw
-  is disabled on the host; do not allow Traefik to route them publicly.
+- The endpoints are the single router container on `pc.essome.internal`, the
+  CachyOS workstation on the office LAN (10.13.25.172), reached by DNS from the
+  cluster without a Traefik hop. It listens on `0.0.0.0:1234` (forwarded to
+  router port 8080) and ufw is disabled on the host; do not allow Traefik to
+  route it publicly.
 - `qwen3.5-9b` is the `--alias` of the chat server on `pc`, and therefore the
   model id in `/v1/models`. It replaced `gemma4-12b-mtp`, whose `peg-gemma4`
   tool-call grammar produced malformed arguments (upstream llama.cpp #32561);
   Qwen3.5 uses the standard JSON tool-call path, which is reliable.
-- `sk-no-key-required` is a placeholder. Both `llama-server` containers are
+- `sk-no-key-required` is a placeholder. The router and its model instances are
   started without `--api-key` and ignore `Authorization`; Paperless would fall
   back to `fake` anyway, so this is documentation, not a secret.
 - `temperature: 0.6` overrides llama-index's default of 0.1. Qwen3.5 guidance is
@@ -111,16 +114,17 @@ Why these values:
 - `PAPERLESS_AI_LLM_CONTEXT_SIZE` is left at its default of 8192. Paperless
   truncates suggestion text to 4000 characters, and 8192 is the prompt budget
   for RAG; the host chat server keeps a 65536-token context for headroom.
-- `bge-m3` is the embedding model on its own port, not a second chat model. It
-  runs with `--embeddings --pooling cls` and an 8192-token context; Paperless'
-  1024-token chunks fit. Do not point `PAPERLESS_AI_LLM_MODEL` at it.
+- `bge-m3` is the embedding model, not a second chat model. It runs with
+  `--embeddings --pooling cls` and an 8192-token context; Paperless' 1024-token
+  chunks fit. Do not point `PAPERLESS_AI_LLM_MODEL` at it; the router selects
+  the model from the request's `model` field.
 - `PAPERLESS_AI_LLM_EMBEDDING_CHUNK_SIZE` 1024 is safe for bge-m3's 8192-token
   context. A smaller embedding model with a 512-token limit would need this
   lowered.
 - The 300 s timeout covers waking the chat model: `--sleep-idle-seconds 900`
   unloads it after 15 minutes idle and the first request reloads in ~3 s
-  (measured on the host). `bge-m3` stays resident, so embedding requests never
-  wake or evict the chat model.
+  (measured on the host). `bge-m3` stays resident once loaded, so embedding
+  requests never wake or evict the chat model.
 
 `PAPERLESS_AI_LLM_ALLOW_INTERNAL_ENDPOINTS` defaults to `true`, but it is set
 explicitly because the endpoints resolve to a LAN address (10.13.25.172), which
@@ -146,8 +150,8 @@ the Kubernetes env. Clear or align those fields when changing this file.
 ## RAG, similar documents and document chat
 
 `PAPERLESS_AI_LLM_EMBEDDING_BACKEND=openai-like` points Paperless at the
-`bge-m3` container on `pc` (port 1235). Once the embedding environment is live,
-build the index:
+`bge-m3` model served by the router on `pc` (port 1234). Once the embedding
+environment is live, build the index:
 
 ```sh
 kubectl -n paperless-ngx exec deploy/paperless-ngx -c paperless-ngx -- \
@@ -168,7 +172,7 @@ vector per token and Paperless fails.
 
 ## Verifying
 
-Check that Paperless can reach both model servers on `pc`:
+Check that Paperless can reach the router and both models on `pc`:
 
 ```sh
 kubectl -n paperless-ngx exec deploy/paperless-ngx -c paperless-ngx -- \
@@ -177,7 +181,7 @@ kubectl -n paperless-ngx exec deploy/paperless-ngx -c paperless-ngx -- \
 # qwen3.5-9b
 
 kubectl -n paperless-ngx exec deploy/paperless-ngx -c paperless-ngx -- \
-  curl -s http://pc.essome.internal:1235/health
+  curl -s http://pc.essome.internal:1234/health
 ```
 
 `/health` and `/v1/models` do not count as activity, so polling does not keep
@@ -187,7 +191,7 @@ Check the embedding endpoint returns one 1024-dimension vector:
 
 ```sh
 kubectl -n paperless-ngx exec deploy/paperless-ngx -c paperless-ngx -- \
-  curl -s http://pc.essome.internal:1235/v1/embeddings \
+  curl -s http://pc.essome.internal:1234/v1/embeddings \
   -H 'Content-Type: application/json' \
   -d '{"model":"bge-m3","input":["bonjour le monde"]}' \
   | jq '.data[0].embedding | length'

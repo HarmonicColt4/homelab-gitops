@@ -27,11 +27,11 @@ spec:
         - alert: ArrSystemHealthWarning
           expr: |
             (
-              label_replace(sonarr_system_health_issues{type="warning",source!="UpdateCheck"}, "app", "sonarr", "", "") > 0
+              label_replace(sonarr_system_health_issues{type="warning",source!="UpdateCheck",source!~"Indexer(StatusCheck|LongTermStatusCheck|RssCheck|SearchCheck)"}, "app", "sonarr", "", "") > 0
               or
-              label_replace(radarr_system_health_issues{type="warning",source!="UpdateCheck"}, "app", "radarr", "", "") > 0
+              label_replace(radarr_system_health_issues{type="warning",source!="UpdateCheck",source!~"Indexer(StatusCheck|LongTermStatusCheck|RssCheck|SearchCheck)"}, "app", "radarr", "", "") > 0
               or
-              label_replace(prowlarr_system_health_issues{type="warning",source!="UpdateCheck"}, "app", "prowlarr", "", "") > 0
+              label_replace(prowlarr_system_health_issues{type="warning",source!="UpdateCheck",source!~"Indexer(StatusCheck|LongTermStatusCheck)"}, "app", "prowlarr", "", "") > 0
             )
           for: 15m
           labels:

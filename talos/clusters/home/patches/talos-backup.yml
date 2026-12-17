@@ -1,0 +1,10 @@
+---
+# Control-plane-only patch: allow the talos-backup CronJob (namespace
+# talos-backup) to request etcd snapshots through the in-cluster Talos API
+# service using the restricted os:etcd:backup role.
+apiVersion: v1alpha1
+kind: KubeTalosAPIAccessConfig
+allowedRoles:
+  - os:etcd:backup
+allowedKubernetesNamespaces:
+  - talos-backup

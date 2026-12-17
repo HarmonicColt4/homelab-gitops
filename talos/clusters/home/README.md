@@ -28,10 +28,11 @@ talosctl gen config --with-secrets secrets.yml $CLUSTER_NAME https://$ENDPOINT:6
 ## Control Plane
 
 The control plane patch set is [`patches/common/metrics.yml`](patches/common/metrics.yml),
-[`patches/cilium.yml`](patches/cilium.yml) and the per-node patch.
+[`patches/cilium.yml`](patches/cilium.yml),
+[`patches/talos-backup.yml`](patches/talos-backup.yml) and the per-node patch.
 
 ```
-talosctl machineconfig patch configs/controlplane.yaml --patch @patches/common/metrics.yml --patch @patches/cilium.yml --patch @patches/<node>.yml --output configs/<node>.yml
+talosctl machineconfig patch configs/controlplane.yaml --patch @patches/common/metrics.yml --patch @patches/cilium.yml --patch @patches/talos-backup.yml --patch @patches/<node>.yml --output configs/<node>.yml
 ```
 
 > Control-plane nodes keep the default `node-role.kubernetes.io/control-plane:NoSchedule` taint, so

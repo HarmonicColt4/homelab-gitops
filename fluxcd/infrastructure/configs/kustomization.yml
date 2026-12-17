@@ -5,6 +5,7 @@ kind: Kustomization
 resources:
   - cert-manager
   - longhorn
+  - talos-backup
   - traefik
   - cilium-lb.yml
   - flux-webhook.yml

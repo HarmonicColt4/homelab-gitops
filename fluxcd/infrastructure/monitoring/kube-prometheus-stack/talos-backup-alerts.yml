@@ -1,0 +1,38 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: talos-backup-alerts
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: talos-backup.rules
+      rules:
+        - alert: TalosEtcdBackupFailed
+          expr: |
+            kube_job_status_failed{namespace="talos-backup", job_name=~"talos-backup-(hourly|daily)-.*"} > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Talos etcd backup job failed"
+            description: "Job {{ $labels.job_name }} in namespace talos-backup failed. Check its pod logs."
+        - alert: TalosEtcdBackupHourlyStale
+          expr: |
+            time() - max(kube_cronjob_status_last_successful_time{namespace="talos-backup", cronjob="talos-backup-hourly"}) > 5400
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "No successful Talos etcd hourly backup for over 90 minutes"
+            description: "The last successful talos-backup-hourly run was more than 90 minutes ago; check the CronJob and Garage."
+        - alert: TalosEtcdBackupDailyStale
+          expr: |
+            time() - max(kube_cronjob_status_last_successful_time{namespace="talos-backup", cronjob="talos-backup-daily"}) > 93600
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "No successful Talos etcd daily backup for over 26 hours"
+            description: "The last successful talos-backup-daily run was more than 26 hours ago; check the CronJob and Garage."

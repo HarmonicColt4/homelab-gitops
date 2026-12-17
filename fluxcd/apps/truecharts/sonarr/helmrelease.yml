@@ -31,7 +31,3 @@ spec:
       name: global-values
     - kind: ConfigMap
       name: sonarr-values
-  values:
-    metrics:
-      main:
-        enabled: false

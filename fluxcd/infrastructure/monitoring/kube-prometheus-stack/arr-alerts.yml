@@ -1,0 +1,57 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: arr-alerts
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: arr.rules
+      rules:
+        - alert: ArrSystemHealthError
+          expr: |
+            (
+              label_replace(sonarr_system_health_issues{type="error"}, "app", "sonarr", "", "") > 0
+              or
+              label_replace(radarr_system_health_issues{type="error"}, "app", "radarr", "", "") > 0
+              or
+              label_replace(prowlarr_system_health_issues{type="error"}, "app", "prowlarr", "", "") > 0
+            )
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "{{ $labels.app }} health error: {{ $labels.message }}"
+            description: "Source: {{ $labels.source }}. Wiki: {{ $labels.wikiurl }}"
+        - alert: ArrSystemHealthWarning
+          expr: |
+            (
+              label_replace(sonarr_system_health_issues{type="warning",source!="UpdateCheck"}, "app", "sonarr", "", "") > 0
+              or
+              label_replace(radarr_system_health_issues{type="warning",source!="UpdateCheck"}, "app", "radarr", "", "") > 0
+              or
+              label_replace(prowlarr_system_health_issues{type="warning",source!="UpdateCheck"}, "app", "prowlarr", "", "") > 0
+            )
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ $labels.app }} health warning: {{ $labels.message }}"
+            description: "Source: {{ $labels.source }}. Wiki: {{ $labels.wikiurl }}"
+        - alert: ProwlarrIndexerUnavailable
+          expr: prowlarr_indexer_unavailable == 1
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Prowlarr indexer unavailable: {{ $labels.indexer }}"
+            description: "Indexer {{ $labels.indexer }} is marked unavailable due to repeated errors."
+        - alert: ArrExporterDown
+          expr: up{job=~"sonarr|radarr|prowlarr"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Prometheus cannot scrape {{ $labels.job }}"
+            description: "The {{ $labels.job }} exportarr target has been down for more than 5 minutes."

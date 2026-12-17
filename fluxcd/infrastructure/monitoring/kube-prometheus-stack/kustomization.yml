@@ -8,6 +8,7 @@ resources:
   - helmrelease.yml
   - ingress-route.yml
   - alertmanager-config.yml
+  - arr-alerts.yml
 
 configMapGenerator:
   - name: kube-prometheus-stack-values

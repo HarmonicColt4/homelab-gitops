@@ -15,3 +15,8 @@ workload:
         main:
           env:
             RADARR__SERVER__ALLOWEDHOSTS: "radarr.teamg.app,radarr,radarr.radarr,radarr.radarr.svc,radarr.radarr.svc.cluster.local"
+metrics:
+  main:
+    enabled: true
+    labels:
+      release: kps

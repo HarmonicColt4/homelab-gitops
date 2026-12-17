@@ -31,7 +31,3 @@ spec:
       name: global-values
     - kind: ConfigMap
       name: radarr-values
-  values:
-    metrics:
-      main:
-        enabled: false

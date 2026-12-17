@@ -31,10 +31,3 @@ spec:
       name: global-values
     - kind: ConfigMap
       name: prowlarr-values
-  values:
-    metrics:
-      main:
-        enabled: false
-    configmap:
-      dashboard:
-        enabled: false

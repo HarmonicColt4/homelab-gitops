@@ -14,4 +14,4 @@ metrics:
       release: kps
 configmap:
   dashboard:
-    enabled: false
+    enabled: true

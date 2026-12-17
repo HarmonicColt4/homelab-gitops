@@ -10,6 +10,8 @@ spec:
     receiver: discord
     groupWait: 30s
     repeatInterval: 4h
+    muteTimeIntervals:
+      - night
     matchers:
       - name: alertname
         matchType: "!="

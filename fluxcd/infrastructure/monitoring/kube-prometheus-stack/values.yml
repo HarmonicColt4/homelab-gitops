@@ -6,6 +6,18 @@ defaultRules:
 
 alertmanager:
   enabled: true
+  config:
+    # The operator prefixes AlertmanagerConfig interval names with
+    # <namespace>/<config>/; keep this in sync with discord-alerts' route.
+    time_intervals:
+      - name: kube-prometheus-stack/discord-alerts/night
+        time_intervals:
+          - times:
+              - start_time: "21:00"
+                end_time: "24:00"
+              - start_time: "00:00"
+                end_time: "09:00"
+            location: Pacific/Auckland
   alertmanagerSpec:
     externalUrl: https://alertmanager.teamg.app
     alertmanagerConfigMatcherStrategy:

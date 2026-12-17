@@ -85,7 +85,15 @@ App-specific notes:
   misspelling in the actual path), downloads at `/mnt/media/downloads`, with
   incomplete torrents kept in `/mnt/media/downloads/incomplete` and additional
   torrent directories under `/mnt/media/{books,movies,shows}/torrents` and
-  `/mnt/media/games`.
+  `/mnt/media/games`. VueTorrent (`/config/vuetorrent`, branch
+  `latest-release`) is auto-updated daily at 04:15 by the TrueNAS cron job
+  "VueTorrent auto-update (same major only)" via
+  `/mnt/fast/app-volumes/vuetorrent-updater/update.py` (log: `update.log`).
+  Updates are fast-forward only within the current major (`2.x`); a newer
+  major is not applied and sends a one-time Discord notification through the
+  TrueNAS Discord alert service. To approve a major update manually, run
+  `sudo -u apps git -C /mnt/fast/app-volumes/qbittorent/vuetorrent pull
+  --ff-only origin latest-release` as root.
 - **`sabnzbd`** — config on `/mnt/fast/app-volumes/sabnzbd`; temporary
   downloads go to `/mnt/media/downloads/incomplete` and the default completed
   folder is `/mnt/media/downloads/Other` (uncategorised/empty-dir categories).

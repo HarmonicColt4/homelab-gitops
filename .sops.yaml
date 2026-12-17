@@ -114,7 +114,7 @@ creation_rules:
     mac_only_encrypted: true
 
   # Infrastructure IAM/pocket-id - encrypt enc.env files with KEY pattern
-  - path_regex: ^fluxcd/infrastructure/iam/pocket-id/enc\.env$
+  - path_regex: ^fluxcd/infrastructure/iam/pocket-id/secrets/enc\.env$
     encrypted_regex: KEY
     age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
     mac_only_encrypted: true

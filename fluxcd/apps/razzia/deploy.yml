@@ -18,7 +18,7 @@ spec:
         app: razzia
     spec:
       containers:
-        - image: ralex91/razzia:4.1.2
+        - image: ralex91/razzia:4.1.3
           name: razzia
           envFrom:
             - secretRef:

@@ -8,7 +8,6 @@ resources:
   - adguard-home
   - audiobookshelf
   - cloudflareddns
-  - homepage
   - home-assistant
   - immich
   - paperless-ngx

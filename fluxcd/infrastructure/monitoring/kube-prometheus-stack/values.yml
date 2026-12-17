@@ -7,10 +7,27 @@ defaultRules:
 alertmanager:
   enabled: true
   config:
-    # The operator prefixes AlertmanagerConfig interval names with
-    # <namespace>/<config>/; keep this in sync with discord-alerts' route.
+    route:
+      routes:
+        - receiver: discord
+          matchers:
+            - alertname!="Watchdog"
+            - alertname!="KubeCPUOvercommit"
+            - alertname!="KubeMemoryOvercommit"
+          mute_time_intervals:
+            - night
+          group_wait: 30s
+          repeat_interval: 4h
+        - receiver: "null"
+          matchers:
+            - alertname = "Watchdog"
+    receivers:
+      - name: "null"
+      - name: discord
+        discord_configs:
+          - webhook_url_file: /etc/alertmanager/secrets/alertmanager-discord-webhook/webhook_url
     time_intervals:
-      - name: kube-prometheus-stack/discord-alerts/night
+      - name: night
         time_intervals:
           - times:
               - start_time: "21:00"
@@ -20,11 +37,8 @@ alertmanager:
             location: Pacific/Auckland
   alertmanagerSpec:
     externalUrl: https://alertmanager.teamg.app
-    alertmanagerConfigMatcherStrategy:
-      type: None
-    alertmanagerConfigSelector:
-      matchLabels:
-        monitoring: discord
+    secrets:
+      - alertmanager-discord-webhook
 
 crds:
   upgradeJob:

@@ -7,7 +7,6 @@ resources:
   - repository.yml
   - helmrelease.yml
   - ingress-route.yml
-  - alertmanager-config.yml
   - arr-alerts.yml
   - talos-backup-alerts.yml
 
@@ -34,6 +33,8 @@ secretGenerator:
   - name: alertmanager-discord-webhook
     envs:
       - secrets/alertmanager-discord-webhook.enc.env
+    options:
+      disableNameSuffixHash: true
 
 transformers:
   - |
@@ -48,6 +49,3 @@ transformers:
       - kind: HelmRelease
         path: spec/targetNamespace
         create: true
-
-configurations:
-  - kustomizeconfig.yml

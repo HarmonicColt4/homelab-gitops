@@ -39,10 +39,11 @@ fluxcd/infrastructure/iam/tinyauth/secrets/enc.env`.
 The shared Middleware lives in the `traefik` namespace and points at
 `http://tinyauth.tinyauth.svc.cluster.local:3000/api/auth/traefik`.
 `providers.kubernetesCRD.allowCrossNamespace` is enabled in the Traefik
-HelmRelease, so other namespaces reference it with the prefixed form:
+HelmRelease, so IngressRoutes reference it with explicit `name` and `namespace`
+fields:
 
-- `longhorn-system` IngressRoute `longhorn`: `traefik-tinyauth@kubernetescrd`
-- Traefik dashboard IngressRoute (Helm chart): `tinyauth@kubernetescrd`
+- `longhorn-system` IngressRoute `longhorn`: `name: tinyauth`, `namespace: traefik`
+- Traefik dashboard IngressRoute (Helm chart): `name: tinyauth`, `namespace: traefik`
 
 To gate another dashboard, add the appropriate Middleware reference to its
 IngressRoute; the Tinyauth session cookie is scoped to `teamg.app`, so one

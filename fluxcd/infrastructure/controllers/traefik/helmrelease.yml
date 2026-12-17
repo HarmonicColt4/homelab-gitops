@@ -59,7 +59,8 @@ spec:
         entryPoints:
           - websecure
         middlewares:
-          - tinyauth@kubernetescrd
+          - name: tinyauth
+            namespace: traefik
     global:
       checkNewVersion: true
       sendAnonymousUsage: false

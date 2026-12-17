@@ -11,7 +11,8 @@ spec:
     - match: Host(`longhorn.teamg.app`) && PathPrefix(`/`)
       kind: Rule
       middlewares:
-        - traefik-tinyauth@kubernetescrd
+        - name: tinyauth
+          namespace: traefik
       services:
         - name: longhorn-frontend
           port: 80

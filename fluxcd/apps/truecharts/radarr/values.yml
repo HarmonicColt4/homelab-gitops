@@ -8,3 +8,10 @@ persistence:
     path: /mnt/media/movies
     server: truenas.essome.internal
     mountPath: /mnt/media/movies
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          env:
+            RADARR__SERVER__ALLOWEDHOSTS: "radarr.teamg.app,radarr,radarr.radarr,radarr.radarr.svc,radarr.radarr.svc.cluster.local"

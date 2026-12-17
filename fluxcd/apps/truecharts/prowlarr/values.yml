@@ -6,3 +6,4 @@ workload:
         main:
           env:
             DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_HTTP2SUPPORT: "0"
+            PROWLARR__SERVER__ALLOWEDHOSTS: "prowlarr.teamg.app,prowlarr,prowlarr.prowlarr,prowlarr.prowlarr.svc,prowlarr.prowlarr.svc.cluster.local"

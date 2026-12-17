@@ -8,3 +8,10 @@ persistence:
     path: /mnt/media/shows
     server: truenas.essome.internal
     mountPath: /mnt/media/shows
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          env:
+            SONARR__SERVER__ALLOWEDHOSTS: "sonarr.teamg.app,sonarr,sonarr.sonarr,sonarr.sonarr.svc,sonarr.sonarr.svc.cluster.local"

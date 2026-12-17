@@ -49,7 +49,7 @@ over SSH with `midclt` (for example `ssh ts 'midclt call app.query'`).
 
 ### System
 
-- TrueNAS SCALE **25.10.7** on Debian 12, kernel `6.12.105-production+truenas`,
+- TrueNAS SCALE **25.10.9** on Debian 12, kernel `6.12.105-production+truenas`,
   hostname `truenas`, timezone `Pacific/Auckland`.
 - Boot environments on `boot-pool/ROOT`: `25.04.2.6`, `25.10.1`, `25.10.6`,
   `25.10.7` (active). Keep the last 2–3 for rollback.
@@ -61,17 +61,18 @@ over SSH with `midclt` (for example `ssh ts 'midclt call app.query'`).
 
 ### Apps
 
-Six TrueNAS Apps are installed, all running. Versions are
+Seven TrueNAS Apps are installed, all running. Versions are
 `chart_version (upstream_version)`.
 
 | App                | State   | Version                  | Ports                                        | Reached via                                     | uid:gid |
 | ------------------ | ------- | ------------------------ | -------------------------------------------- | ----------------------------------------------- | ------- |
-| `garage`           | RUNNING | 1.2.20 (v2.6.0)          | 30186 UI, 30187 RPC, 30188 S3, 30189 S3-web, 30190 admin | `garage.teamg.app` → 30186              | 568:568 |
-| `qbittorrent`      | RUNNING | 1.4.24 (5.3.1)           | 30024 web, 51413 TCP/UDP (BitTorrent)        | `qbit.teamg.app` → 30024                        | 568:568 |
-| `jellyfin`         | RUNNING | 1.3.26 (12.4)            | 30013 web, 30014 HTTPS, 7359/udp discovery   | `jellyfin.teamg.app` → 30013                    | 568:568 |
-| `gitea`            | RUNNING | 1.6.61 (28.4.0-rootless) | 30008 web, 30009 SSH                         | `git.teamg.app` → 30008; Git origin over 30009  | 1000:1000 |
-| `gitea-act-runner` | RUNNING | 1.2.23 (6.0.1)           | none (outbound only)                         | —                                               | 568:568 |
-| `netbootxyz`       | RUNNING | 1.3.18 (0.7.6-nbxyz28)   | 31010 HTTP, 31011 assets, host network       | —                                               | 568:568 |
+| `garage`           | RUNNING | 1.3.1 (v2.6.0)           | 30186 UI, 30187 RPC, 30188 S3, 30189 S3-web, 30190 admin | `garage.teamg.app` → 30186              | 568:568 |
+| `qbittorrent`      | RUNNING | 1.4.25 (5.3.1)           | 30024 web, 51413 TCP/UDP (BitTorrent)        | `qbit.teamg.app` → 30024                        | 568:568 |
+| `sabnzbd`          | RUNNING | 1.3.27 (5.2.0)           | 30055 web                                    | `sabnzbd.teamg.app` → 30055                     | 568:568 |
+| `jellyfin`         | RUNNING | 1.3.27 (12.4)            | 30013 web, 30014 HTTPS, 7359/udp discovery   | `jellyfin.teamg.app` → 30013                    | 568:568 |
+| `gitea`            | RUNNING | 1.6.64 (28.4.0-rootless) | 30008 web, 30009 SSH                         | `git.teamg.app` → 30008; Git origin over 30009  | 1000:1000 |
+| `gitea-act-runner` | RUNNING | 1.2.26 (6.2.0)           | none (outbound only)                         | —                                               | 568:568 |
+| `netbootxyz`       | RUNNING | 1.3.20 (0.7.6-nbxyz29)   | 31010 HTTP, 31011 assets, host network       | —                                               | 568:568 |
 
 App-specific notes:
 
@@ -84,6 +85,11 @@ App-specific notes:
   misspelling in the actual path), downloads at `/mnt/media/downloads`, with
   additional torrent directories under
   `/mnt/media/{books,movies,shows}/torrents` and `/mnt/media/games`.
+- **`sabnzbd`** — config on `/mnt/fast/app-volumes/sabnzbd`; downloads to
+  `/mnt/media/{shows,movies}/usenet` (mounted over NFS into Sonarr/Radarr).
+  The Usenet provider is configured in the SABnzbd UI, and `host_whitelist`
+  must include `truenas.essome.internal` and `sabnzbd.teamg.app`. Used by
+  Sonarr/Radarr/Prowlarr as `truenas.essome.internal:30055`.
 - **`jellyfin`** — media from `/mnt/media/{anime,movies,shows}`; config and
   transcode cache on `/mnt/fast/app-volumes/jellyfin`. The updater env has a
   commented `# EXCLUDE_APPS=jellyfin` example for pinning it; it is not active.
@@ -178,7 +184,8 @@ Only the Traefik objects in
 [`fluxcd/infrastructure/configs/traefik/`](fluxcd/infrastructure/configs/traefik/)
 are GitOps-managed: an `ExternalName` service `truenas` → `truenas.essome.internal`
 and IngressRoutes `garage` (30186), `gitea` (`git.teamg.app` → 30008),
-`jellyfin` (30013) and `qbit` (`qbit.teamg.app` → 30024). All use the
+`jellyfin` (30013), `qbit` (`qbit.teamg.app` → 30024) and `sabnzbd`
+(`sabnzbd.teamg.app` → 30055). All use the
 `websecure` entryPoint with the wildcard cert and no `tls:` block.
 
 ### MCP access

@@ -20,3 +20,18 @@ metrics:
     enabled: true
     labels:
       release: kps
+    endpoints:
+      - port: metrics
+        path: /metrics
+        relabelings:
+          - action: replace
+            sourceLabels:
+              - __address__
+            targetLabel: instance
+            replacement: radarr
+        metricRelabelings:
+          - action: replace
+            sourceLabels:
+              - url
+            targetLabel: url
+            replacement: https://radarr.teamg.app

@@ -1,0 +1,8 @@
+---
+workload:
+  main:
+    podSpec:
+      containers:
+        main:
+          env:
+            DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_HTTP2SUPPORT: "0"

@@ -8,6 +8,12 @@ resources:
   - ingress-route.yml
   - flaresolverr
 
+configMapGenerator:
+  - name: prowlarr-values
+    namespace: flux-system
+    files:
+      - values.yaml=values.yml
+
 transformers:
   - |
     apiVersion: builtin

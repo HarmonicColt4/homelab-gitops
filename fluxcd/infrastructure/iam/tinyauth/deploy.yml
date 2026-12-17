@@ -1,0 +1,90 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: tinyauth
+  name: tinyauth
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tinyauth
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: tinyauth
+    spec:
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - beast
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - rpi5
+      securityContext:
+        fsGroup: 1000
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: tinyauth-data
+      containers:
+        - image: ghcr.io/tinyauthapp/tinyauth:v5.2.0-distroless
+          name: tinyauth
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          ports:
+            - containerPort: 3000
+          resources:
+            requests:
+              cpu: 10m
+              memory: 100M
+            limits:
+              cpu: 1000m
+              memory: 100M
+          envFrom:
+            - secretRef:
+                name: tinyauth-env
+          livenessProbe:
+            exec:
+              command:
+                - /tinyauth/tinyauth
+                - healthcheck
+            periodSeconds: 90
+            failureThreshold: 6
+            initialDelaySeconds: 20
+          readinessProbe:
+            exec:
+              command:
+                - /tinyauth/tinyauth
+                - healthcheck
+            periodSeconds: 30
+            failureThreshold: 3
+            initialDelaySeconds: 5
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault

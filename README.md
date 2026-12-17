@@ -178,9 +178,8 @@ Only the Traefik objects in
 [`fluxcd/infrastructure/configs/traefik/`](fluxcd/infrastructure/configs/traefik/)
 are GitOps-managed: an `ExternalName` service `truenas` → `truenas.essome.internal`
 and IngressRoutes `garage` (30186), `gitea` (`git.teamg.app` → 30008),
-`jellyfin` (30013), `qbit` (`qbit.teamg.app` → 30024) and `truenas`
-(`nas.teamg.app` → 443, the NAS UI). All use the `websecure` entryPoint with
-the wildcard cert and no `tls:` block.
+`jellyfin` (30013) and `qbit` (`qbit.teamg.app` → 30024). All use the
+`websecure` entryPoint with the wildcard cert and no `tls:` block.
 
 ### MCP access
 

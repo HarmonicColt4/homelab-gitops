@@ -80,8 +80,10 @@ ssh penda.elessa.internal 'curl.exe -s http://127.0.0.1:9182/metrics | findstr /
 kubectl run winprobe --image=busybox:1.36 --restart=Never --rm -it -- \
   sh -c 'wget -qO- -T 15 http://penda.elessa.internal:9182/metrics | head'
 
-# after Flux reconciles infra-monitoring
-curl -s https://prometheus.teamg.app/api/v1/targets | grep windows-exporter
+# after Flux reconciles infra-monitoring; Prometheus is behind Pocket ID/Tinyauth,
+# so query via port-forward (or use an authenticated browser session)
+kubectl -n kube-prometheus-stack port-forward svc/kps-prometheus 9090:9090
+curl -s http://127.0.0.1:9090/api/v1/targets | grep windows-exporter
 ```
 
 ## Upgrades and troubleshooting

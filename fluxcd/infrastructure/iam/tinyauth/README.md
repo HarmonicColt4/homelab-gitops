@@ -14,7 +14,7 @@ only way in is the Pocket ID OIDC flow.
 | Callback       | `https://auth.teamg.app/api/oauth/callback/pocketid`                  |
 | Credentials    | SOPS-encrypted in `fluxcd/infrastructure/iam/tinyauth/secrets/enc.env` |
 | Middleware     | `traefik/tinyauth` (`fluxcd/infrastructure/configs/traefik/middlewares/tinyauth.yml`) |
-| Protected apps | Longhorn (`longhorn.teamg.app`), Traefik dashboard (`traefik.teamg.app`) |
+| Protected apps | Longhorn (`longhorn.teamg.app`), Traefik dashboard (`traefik.teamg.app`), Prometheus (`prometheus.teamg.app`), Alertmanager (`alertmanager.teamg.app`) |
 
 ## Pocket ID client
 
@@ -44,6 +44,7 @@ fields:
 
 - `longhorn-system` IngressRoute `longhorn`: `name: tinyauth`, `namespace: traefik`
 - Traefik dashboard IngressRoute (Helm chart): `name: tinyauth`, `namespace: traefik`
+- `kube-prometheus-stack` IngressRoutes `kps-prometheus` and `kps-alertmanager`: `name: tinyauth`, `namespace: traefik`
 
 To gate another dashboard, add the appropriate Middleware reference to its
 IngressRoute; the Tinyauth session cookie is scoped to `teamg.app`, so one

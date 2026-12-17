@@ -83,13 +83,17 @@ App-specific notes:
   `/mnt/media/apps/garage`.
 - **`qbittorrent`** — config on `/mnt/fast/app-volumes/qbittorent` (note the
   misspelling in the actual path), downloads at `/mnt/media/downloads`, with
-  additional torrent directories under
-  `/mnt/media/{books,movies,shows}/torrents` and `/mnt/media/games`.
-- **`sabnzbd`** — config on `/mnt/fast/app-volumes/sabnzbd`; downloads to
-  `/mnt/media/{shows,movies}/usenet` (mounted over NFS into Sonarr/Radarr).
-  The Usenet provider is configured in the SABnzbd UI, and `host_whitelist`
-  must include `truenas.essome.internal` and `sabnzbd.teamg.app`. Used by
-  Sonarr/Radarr/Prowlarr as `truenas.essome.internal:30055`.
+  incomplete torrents kept in `/mnt/media/downloads/incomplete` and additional
+  torrent directories under `/mnt/media/{books,movies,shows}/torrents` and
+  `/mnt/media/games`.
+- **`sabnzbd`** — config on `/mnt/fast/app-volumes/sabnzbd`; temporary
+  downloads go to `/mnt/media/downloads/incomplete` and the default completed
+  folder is `/mnt/media/downloads/Other` (uncategorised/empty-dir categories).
+  Categories `shows`/`movies` complete to `/mnt/media/{shows,movies}/usenet`
+  (mounted over NFS into Sonarr/Radarr). The Usenet provider is configured in
+  the SABnzbd UI, and `host_whitelist` must include `truenas.essome.internal`
+  and `sabnzbd.teamg.app`. Used by Sonarr/Radarr/Prowlarr as
+  `truenas.essome.internal:30055`.
 - **`jellyfin`** — media from `/mnt/media/{anime,movies,shows}`; config and
   transcode cache on `/mnt/fast/app-volumes/jellyfin`. The updater env has a
   commented `# EXCLUDE_APPS=jellyfin` example for pinning it; it is not active.

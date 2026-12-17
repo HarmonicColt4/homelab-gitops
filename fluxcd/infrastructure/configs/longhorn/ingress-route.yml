@@ -10,6 +10,8 @@ spec:
   routes:
     - match: Host(`longhorn.teamg.app`) && PathPrefix(`/`)
       kind: Rule
+      middlewares:
+        - traefik-tinyauth@kubernetescrd
       services:
         - name: longhorn-frontend
           port: 80

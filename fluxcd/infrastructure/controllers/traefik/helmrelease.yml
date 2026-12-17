@@ -58,6 +58,8 @@ spec:
         enabled: true
         entryPoints:
           - websecure
+        middlewares:
+          - tinyauth@kubernetescrd
     global:
       checkNewVersion: true
       sendAnonymousUsage: false

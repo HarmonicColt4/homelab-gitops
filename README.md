@@ -239,6 +239,7 @@ Operational guides live next to the workload manifests they describe:
 [`opencloud`](fluxcd/apps/opencloud/README.md),
 [`paperless-ngx`](fluxcd/apps/truecharts/paperless-ngx/README.md),
 [`postgres`](fluxcd/apps/truecharts/postgres/README.md),
+[`tinyauth`](fluxcd/infrastructure/iam/tinyauth/README.md),
 [`windows-exporter`](fluxcd/infrastructure/monitoring/kube-prometheus-stack/README.md).
 
 ## Validation

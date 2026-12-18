@@ -30,7 +30,7 @@ Cluster `teamg`: control plane `rpi5` and worker `hedy`, endpoint
 
 - The Flux `GitRepository` `flux-system` points at this repository
   (`ssh://git@truenas.essome.internal:30009/gpenda/homelab-gitops.git`, branch `main`,
-  1h interval), and the `flux-system` Kustomization reconciles from
+  10m interval), and the `flux-system` Kustomization reconciles from
   [`fluxcd/cluster`](fluxcd/cluster).
 - [`apps.yml`](fluxcd/cluster/apps.yml) declares `apps` (path `./fluxcd/apps`)
   and `truecharts-apps` (path `./fluxcd/apps/truecharts`); both depend on

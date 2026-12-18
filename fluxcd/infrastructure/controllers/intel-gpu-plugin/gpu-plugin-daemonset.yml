@@ -5,7 +5,7 @@ metadata:
   name: gpu-plugin-daemonset
   namespace: flux-system
 spec:
-  interval: 10m0s
+  interval: 1h
   path: ./deployments/gpu_plugin/overlays/nfd_labeled_nodes
   prune: true
   sourceRef:

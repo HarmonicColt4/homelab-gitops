@@ -5,7 +5,7 @@ metadata:
   name: node-feature-rules
   namespace: flux-system
 spec:
-  interval: 10m0s
+  interval: 1h
   path: ./deployments/nfd/overlays/node-feature-rules
   prune: true
   sourceRef:

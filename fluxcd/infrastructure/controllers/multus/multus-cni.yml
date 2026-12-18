@@ -5,12 +5,13 @@ metadata:
   name: multus-cni
   namespace: flux-system
 spec:
-  interval: 10m0s
+  interval: 1h
   path: ./deployments
   prune: true
   sourceRef:
     kind: GitRepository
     name: multus-cni
+  timeout: 5m
   patches:
     - patch: |-
         apiVersion: apps/v1

@@ -1,0 +1,22 @@
+{{- define "teamg.discord.app" -}}
+{{- if .app }}{{ .app }}{{ else if .namespace }}{{ .namespace }}{{ else if .job }}{{ .job }}{{ else }}cluster{{ end }}
+{{- end -}}
+
+{{- define "teamg.discord.alert" -}}
+**Alert:** {{ .Labels.alertname }}
+**Application:** {{ template "teamg.discord.app" .Labels }}{{ if .Annotations.summary }}
+**Summary:** {{ .Annotations.summary }}{{ end }}{{ if .Annotations.description }}
+**Description:** {{ .Annotations.description }}{{ end }}{{ if .Labels.url }}
+**URL:** {{ .Labels.url }}{{ end }}
+{{- end -}}
+
+{{- define "teamg.discord.message" -}}
+{{- range .Alerts.Firing }}{{ template "teamg.discord.alert" . }}
+{{ end -}}
+{{- range .Alerts.Resolved }}{{ template "teamg.discord.alert" . }}
+{{ end -}}
+{{- end -}}
+
+{{- define "teamg.discord.title" -}}
+[{{ .Status | toUpper }}{{ if eq .Status "firing" }}:{{ len .Alerts.Firing }}{{ else }}:{{ len .Alerts.Resolved }}{{ end }}]{{ if .CommonLabels.alertname }} {{ .CommonLabels.alertname }}{{ else }} Alerts{{ end }}{{ with .CommonLabels.app }} — {{ . }}{{ else }}{{ with .GroupLabels.namespace }} — {{ . }}{{ else }}{{ with .CommonLabels.namespace }} — {{ . }}{{ else }}{{ with .CommonLabels.job }} — {{ . }}{{ end }}{{ end }}{{ end }}{{ end }}
+{{- end -}}

@@ -7,6 +7,9 @@ defaultRules:
 alertmanager:
   enabled: true
   config:
+    templates:
+      - /etc/alertmanager/config/*.tmpl
+      - /etc/alertmanager/configmaps/alertmanager-discord-template/*.tmpl
     route:
       routes:
         - receiver: discord
@@ -26,6 +29,8 @@ alertmanager:
       - name: discord
         discord_configs:
           - webhook_url_file: /etc/alertmanager/secrets/alertmanager-discord-webhook/webhook_url
+            title: '{{ template "teamg.discord.title" . }}'
+            message: '{{ template "teamg.discord.message" . }}'
     time_intervals:
       - name: night
         time_intervals:
@@ -39,6 +44,8 @@ alertmanager:
     externalUrl: https://alertmanager.teamg.app
     secrets:
       - alertmanager-discord-webhook
+    configMaps:
+      - alertmanager-discord-template
 
 crds:
   upgradeJob:

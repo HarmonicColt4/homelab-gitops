@@ -22,6 +22,12 @@ configMapGenerator:
     options:
       labels:
         grafana_dashboard: "1"
+  - name: alertmanager-discord-template
+    namespace: kube-prometheus-stack
+    files:
+      - discord.tmpl=templates/discord.tmpl
+    options:
+      disableNameSuffixHash: true
 
 secretGenerator:
   - name: grafana-admin-user

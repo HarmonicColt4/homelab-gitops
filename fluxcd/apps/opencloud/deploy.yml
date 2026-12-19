@@ -61,7 +61,7 @@ spec:
             - name: opencloud-etc
               mountPath: /etc/opencloud
         - name: extension-arcade
-          image: opencloudeu/web-extensions:arcade-3.0.0
+          image: opencloudeu/web-extensions:arcade-3.1.0
           command:
             - /bin/sh
             - -c
@@ -73,7 +73,7 @@ spec:
             - name: extensions
               mountPath: /extensions
         - name: extension-cast
-          image: opencloudeu/web-extensions:cast-1.0.0
+          image: opencloudeu/web-extensions:cast-1.1.0
           command:
             - /bin/sh
             - -c
@@ -85,7 +85,7 @@ spec:
             - name: extensions
               mountPath: /extensions
         - name: extension-draw-io
-          image: opencloudeu/web-extensions:draw-io-2.2.1
+          image: opencloudeu/web-extensions:draw-io-2.3.0
           command:
             - /bin/sh
             - -c
@@ -133,7 +133,7 @@ spec:
             - name: extensions
               mountPath: /extensions
         - name: extension-maps
-          image: opencloudeu/web-extensions:maps-3.1.1
+          image: opencloudeu/web-extensions:maps-3.2.0
           command:
             - /bin/sh
             - -c

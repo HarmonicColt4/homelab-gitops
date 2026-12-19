@@ -13,6 +13,14 @@ configMapGenerator:
     files:
       - values.yaml=values.yml
 
+secretGenerator:
+  - name: radarr-api
+    namespace: radarr
+    envs:
+      - secrets/enc.env
+    options:
+      disableNameSuffixHash: true
+
 transformers:
   - |
     apiVersion: builtin

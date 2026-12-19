@@ -36,6 +36,12 @@ creation_rules:
     age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
     mac_only_encrypted: true
 
+  # TrueCharts *arr apps - API keys shared by app env overrides and CronJobs
+  - path_regex: ^fluxcd/apps/truecharts/(sonarr|radarr)/secrets/enc\.env$
+    encrypted_regex: API_KEY
+    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
+    mac_only_encrypted: true
+
   # TrueCharts apps - encrypt all yml files with specific field patterns (gamevault)
   - path_regex: ^fluxcd/apps/truecharts/gamevault/.*\.yml$
     encrypted_regex: ^(admin_|api_key|client_)$

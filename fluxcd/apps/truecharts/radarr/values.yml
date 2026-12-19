@@ -15,6 +15,11 @@ workload:
         main:
           env:
             RADARR__SERVER__ALLOWEDHOSTS: "radarr.teamg.app,radarr,radarr.radarr,radarr.radarr.svc,radarr.radarr.svc.cluster.local"
+            RADARR__AUTH__APIKEY:
+              secretKeyRef:
+                expandObjectName: false
+                name: radarr-api
+                key: API_KEY
 metrics:
   main:
     enabled: true

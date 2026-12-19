@@ -13,6 +13,14 @@ configMapGenerator:
     files:
       - values.yaml=values.yml
 
+secretGenerator:
+  - name: sonarr-api
+    namespace: sonarr
+    envs:
+      - secrets/enc.env
+    options:
+      disableNameSuffixHash: true
+
 transformers:
   - |
     apiVersion: builtin

@@ -1,5 +1,17 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "flux_apply_kubernetes_manifest", "resource": "*", "effect": "deny" },
+    { "action": "flux_delete_kubernetes_resource", "resource": "*", "effect": "deny" },
+    { "action": "flux_get_kubeconfig_contexts", "resource": "*", "effect": "deny" },
+    { "action": "flux_get_kubernetes_api_versions", "resource": "*", "effect": "deny" },
+    { "action": "flux_get_kubernetes_events", "resource": "*", "effect": "deny" },
+    { "action": "flux_get_kubernetes_logs", "resource": "*", "effect": "deny" },
+    { "action": "flux_get_kubernetes_metrics", "resource": "*", "effect": "deny" },
+    { "action": "flux_get_kubernetes_resources", "resource": "*", "effect": "deny" },
+    { "action": "flux_patch_kubernetes_resource", "resource": "*", "effect": "deny" },
+    { "action": "flux_set_kubeconfig_context", "resource": "*", "effect": "deny" }
+  ],
   "mcp": {
     "servers": {
       "cloudflare": {

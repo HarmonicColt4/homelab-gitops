@@ -9,14 +9,14 @@ spec:
   groups:
     - name: pikvm.rules
       rules:
-        - alert: PiKVMScrapeDown
+        - alert: PiKVMDown
           expr: up{job="pikvm"} == 0
           for: 5m
           labels:
             severity: critical
           annotations:
-            summary: "Prometheus cannot scrape PiKVM"
-            description: "The PiKVM metrics endpoint has been unreachable for more than 5 minutes."
+            summary: "PiKVM is down"
+            description: "PiKVM is inaccessible from Prometheus."
         - alert: PiKVMMetricsMissing
           expr: absent(up{job="pikvm"})
           for: 10m

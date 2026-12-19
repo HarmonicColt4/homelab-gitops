@@ -77,12 +77,6 @@ spec:
               mountPath: /srv
               subPath: srv
             - name: unifi-os-server-data
-              mountPath: /var/lib/unifi
-              subPath: unifi
-            - name: unifi-os-server-data
-              mountPath: /var/lib/mongodb
-              subPath: mongodb
-            - name: unifi-os-server-data
               mountPath: /etc/rabbitmq/ssl
               subPath: rabbitmq
           ports:
@@ -203,5 +197,5 @@ spec:
               cpu: 10m
               memory: 32Mi
             limits:
-              cpu: 500m
-              memory: 256Mi
+              cpu: 100m
+              memory: 64Mi

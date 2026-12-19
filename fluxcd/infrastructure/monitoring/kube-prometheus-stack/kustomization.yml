@@ -9,6 +9,8 @@ resources:
   - ingress-route.yml
   - arr-alerts.yml
   - talos-backup-alerts.yml
+  - pikvm-scrape.yml
+  - pikvm-alerts.yml
 
 configMapGenerator:
   - name: kube-prometheus-stack-values

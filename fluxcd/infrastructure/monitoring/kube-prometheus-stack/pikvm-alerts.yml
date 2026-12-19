@@ -1,0 +1,27 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pikvm-alerts
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: pikvm.rules
+      rules:
+        - alert: PiKVMScrapeDown
+          expr: up{job="pikvm"} == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Prometheus cannot scrape PiKVM"
+            description: "The PiKVM metrics endpoint has been unreachable for more than 5 minutes."
+        - alert: PiKVMMetricsMissing
+          expr: absent(up{job="pikvm"})
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "PiKVM scrape target is missing from Prometheus"
+            description: "No up{job=\"pikvm\"} series exists; check the ScrapeConfig and Prometheus target discovery."

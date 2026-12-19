@@ -39,7 +39,7 @@ spec:
                       - rpi5
       containers:
         - name: unifi-os-server
-          image: ghcr.io/lemker/unifi-os-server:v1.8.0
+          image: ghcr.io/lemker/unifi-os-server:v2.0.0
           env:
             - name: HOST_IP
               valueFrom:
@@ -111,7 +111,7 @@ spec:
               containerPort: 5514
               protocol: UDP
             - name: discovery
-              containerPort: 10003
+              containerPort: 10002
               protocol: UDP
             - name: support-files
               containerPort: 28082
@@ -128,6 +128,14 @@ spec:
             - name: hs-redirect-2
               containerPort: 8882
               protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /api/ping
+              port: 80
+            periodSeconds: 60
+            timeoutSeconds: 5
+            successThreshold: 1
+            failureThreshold: 60
           livenessProbe:
             httpGet:
               path: /api/ping
@@ -141,3 +149,59 @@ spec:
         - name: unifi-os-server-data
           persistentVolumeClaim:
             claimName: unifi-os-server-pvc
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: unifi-os-server-discovery-relay
+  labels:
+    app: unifi-os-server-discovery-relay
+spec:
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: unifi-os-server-discovery-relay
+  template:
+    metadata:
+      labels:
+        app: unifi-os-server-discovery-relay
+    spec:
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      terminationGracePeriodSeconds: 5
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - beast
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: NotIn
+                    values:
+                      - rpi5
+      containers:
+        - name: discovery-relay
+          image: ghcr.io/lemker/unifi-os-server:v2.0.0
+          command:
+            - /usr/local/sbin/uos-discovery-forwarder
+            - "10001"
+            - unifi-os-server-discovery-svc.unifi.svc.cluster.local:10001
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

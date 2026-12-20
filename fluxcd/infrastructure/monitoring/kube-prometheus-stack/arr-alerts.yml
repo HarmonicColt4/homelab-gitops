@@ -41,7 +41,8 @@ spec:
             description: "Source: {{ $labels.source }}. Wiki: {{ $labels.wikiurl }}"
         - alert: ProwlarrIndexerUnavailable
           expr: prowlarr_indexer_unavailable == 1
-          for: 10m
+          for: 30m
+          keep_firing_for: 15m
           labels:
             severity: warning
           annotations:

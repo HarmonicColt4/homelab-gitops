@@ -55,6 +55,14 @@
         "url": "http://127.0.0.1:18100/mcp",
         "oauth": false
       },
+      "pocket-id": {
+        "type": "remote",
+        "url": "https://id.teamg.app/api/admin/mcp",
+        "oauth": false,
+        "headers": {
+          "X-API-Key": "{file:~/.config/pocket-id/api-key}"
+        }
+      },
       "talos": {
         "type": "local",
         "command": [

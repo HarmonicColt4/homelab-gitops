@@ -13,6 +13,7 @@ from `ghcr.io/bookorbit/bookorbit`, backed by the shared CloudNativePG cluster.
 | Data      | PVC `bookorbit/bookorbit-data`, 5Gi on `longhorn`, mounted at `/data`                   |
 | Library   | PVC `bookorbit/bookorbit-books`, 10Gi on `longhorn`, mounted at `/books`                |
 | Database  | `bookorbit` on `shared-db-rw.postgres.svc.cluster.local`, role `bookorbit`              |
+| Auth      | Pocket ID OIDC at <https://id.teamg.app>; local password login disabled                |
 | Edge      | IngressRoute `bookorbit`, Traefik `websecure`, `books.teamg.app`                        |
 | Run as    | uid/gid `568` (the TrueNAS `apps` user)                                                 |
 
@@ -52,6 +53,27 @@ BookOrbit administrator is created fresh during setup.
 
 Keep `SETUP_BOOTSTRAP_TOKEN` in the config; BookOrbit requires it to be
 non-empty when `NODE_ENV=production` on every boot.
+
+## Authentication
+
+Login uses Pocket ID OIDC, configured in BookOrbit under **Settings → OIDC /
+SSO**. Provider settings are stored in the BookOrbit database, and the
+Pocket ID client is stored in Pocket ID's database; neither is GitOps-managed.
+
+| Item       | Value                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------- |
+| Client     | Pocket ID confidential client `BookOrbit`, restricted to the `Users` group            |
+| Callbacks  | `https://books.teamg.app/oauth2-callback`, `bookorbit://oauth2-callback`              |
+| Issuer     | `https://id.teamg.app`                                                                |
+| Scopes     | `openid profile email groups`                                                          |
+| Provision  | Auto-provision enabled; local account linking enabled                                 |
+| Defaults   | Standard permissions; default library access `Books`                                  |
+
+`OIDC_ALLOW_LOCAL_ISSUERS=true` is required because `id.teamg.app` resolves to
+Traefik's private address as well as Cloudflare. `DISABLE_LOCAL_AUTH=true`
+turns off local password login; BookOrbit refuses to start unless an active
+superuser is linked to an enabled OIDC provider. Set it back to `false` (and
+reconcile) only as an emergency break-glass path.
 
 ## Database
 

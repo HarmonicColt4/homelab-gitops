@@ -58,3 +58,17 @@ spec:
   databaseRoleReclaimPolicy: retain
   passwordSecret:
     name: shared-db-home-assistant
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: shared-db-bookorbit
+  namespace: postgres
+spec:
+  cluster:
+    name: shared-db
+  name: bookorbit
+  login: true
+  databaseRoleReclaimPolicy: retain
+  passwordSecret:
+    name: shared-db-bookorbit

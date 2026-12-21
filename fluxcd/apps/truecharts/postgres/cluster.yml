@@ -1,6 +1,6 @@
 ---
-# Shared PostgreSQL cluster for the small TrueCharts apps (home-assistant,
-# seerr, vaultwarden, paperless-ngx). immich keeps its own cluster because it
+# Shared PostgreSQL cluster for the small apps (home-assistant, seerr,
+# vaultwarden, paperless-ngx, bookorbit). immich keeps its own cluster because it
 # needs the vectorchord image and has a much higher WAL churn.
 #
 # Roles and databases are declared separately (roles.yml / databases.yml) so

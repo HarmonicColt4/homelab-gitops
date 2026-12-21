@@ -21,6 +21,26 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
 metadata:
+  name: shared-db-bookorbit
+  namespace: postgres
+spec:
+  cluster:
+    name: shared-db
+  name: bookorbit
+  owner: bookorbit
+  encoding: UTF8
+  localeCType: C
+  localeCollate: C
+  databaseReclaimPolicy: retain
+  extensions:
+    - name: uuid-ossp
+    - name: pg_trgm
+    - name: unaccent
+    - name: vector
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
   name: shared-db-vaultwarden
   namespace: postgres
 spec:

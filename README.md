@@ -226,7 +226,7 @@ NAS.
 
 | Group                                  | Contents                                                                         |
 | -------------------------------------- | -------------------------------------------------------------------------------- |
-| `calibre-web`                          | Calibre-Web NextGen ebook library at `books.teamg.app`; library on TrueNAS.      |
+| `bookorbit`                            | BookOrbit ebook library at `books.teamg.app`; writable library on Longhorn.      |
 | `mealie`                               | Mealie recipe manager.                                                           |
 | `opencloud`                            | OpenCloud file management and collaboration, at `cloud.teamg.app`.               |
 | [`razzia`](fluxcd/apps/razzia)         | Razzia quiz app at `razzia.teamg.app`; deployed with `replicas: 0` (dormant).       |
@@ -235,7 +235,7 @@ NAS.
 | [`truecharts`](fluxcd/apps/truecharts) | TrueCharts HelmReleases (`global-values` plus `<app>-values`).                   |
 
 Operational guides live next to the workload manifests they describe:
-[`calibre-web`](fluxcd/apps/calibre-web/README.md),
+[`bookorbit`](fluxcd/apps/bookorbit/README.md),
 [`opencloud`](fluxcd/apps/opencloud/README.md),
 [`paperless-ngx`](fluxcd/apps/truecharts/paperless-ngx/README.md),
 [`postgres`](fluxcd/apps/truecharts/postgres/README.md),

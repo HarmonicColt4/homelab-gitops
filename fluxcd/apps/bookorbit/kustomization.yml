@@ -6,6 +6,8 @@ namespace: bookorbit
 
 resources:
   - namespace.yml
+  - deploy.yml
+  - ingress.yml
   - storage.yml
 
 configMapGenerator:

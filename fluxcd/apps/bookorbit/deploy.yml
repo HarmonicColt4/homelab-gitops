@@ -1,0 +1,92 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookorbit
+  labels:
+    app: bookorbit
+spec:
+  replicas: 1
+  # Both volumes are ReadWriteOnce, and a second pod cannot attach them while
+  # the first still holds them.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: bookorbit
+  template:
+    metadata:
+      labels:
+        app: bookorbit
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 568
+      containers:
+        - name: bookorbit
+          # Renovate tracks this tag (kubernetes manager, deploy.yml).
+          image: ghcr.io/bookorbit/bookorbit:3.13.0
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: bookorbit-config
+            - secretRef:
+                name: bookorbit-secrets
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          # The image starts as root, drops to PUID:PGID itself, and repairs
+          # /data ownership, so it needs the same capabilities as its Compose
+          # deployment. 568 is the TrueNAS `apps` uid/gid that owns the library.
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
+                - SETGID
+                - SETUID
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 2Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: books
+              mountPath: /books
+            - name: tmp
+              mountPath: /tmp
+          startupProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            periodSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: bookorbit-data
+        - name: books
+          persistentVolumeClaim:
+            claimName: bookorbit-books
+        - name: tmp
+          emptyDir: {}

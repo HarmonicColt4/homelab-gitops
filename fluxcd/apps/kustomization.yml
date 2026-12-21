@@ -4,7 +4,6 @@ kind: Kustomization
 
 resources:
   - bookorbit
-  - calibre-web
   - mealie
   - opencloud
   - razzia

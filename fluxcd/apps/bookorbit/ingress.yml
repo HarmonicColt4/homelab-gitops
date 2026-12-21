@@ -2,19 +2,19 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: calibre-web
+  name: bookorbit
 spec:
   selector:
-    app: calibre-web
+    app: bookorbit
   ports:
     - protocol: TCP
-      port: 8083
-      targetPort: 8083
+      port: 3000
+      targetPort: 3000
 ---
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
-  name: calibre-web
+  name: bookorbit
 spec:
   entryPoints:
     - websecure
@@ -22,5 +22,5 @@ spec:
     - match: Host(`books.teamg.app`) && PathPrefix(`/`)
       kind: Rule
       services:
-        - name: calibre-web
-          port: 8083
+        - name: bookorbit
+          port: 3000

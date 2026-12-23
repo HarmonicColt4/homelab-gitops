@@ -27,16 +27,6 @@
     },
     {
       "customType": "regex",
-      "description": "Track the Talos Linux version and digest of the Raspberry Pi 5 image (e.g. talos/clusters/home/patches/rpi5.yml)",
-      "managerFilePatterns": ["/talos/clusters/.*/patches/.*\\.yml$/"],
-      "matchStrings": [
-        "image: (?<depName>ghcr\\.io/yama6a/talos-raspberry-pi5):(?<currentValue>v?\\d+\\.\\d+\\.\\d+)@(?<currentDigest>sha256:[a-f0-9]+)"
-      ],
-      "datasourceTemplate": "docker",
-      "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
       "description": "Track the Terraform version documented in the Terraform root module README (e.g. terraform/talos-clusters/home/README.md)",
       "managerFilePatterns": ["/terraform/talos-clusters/.*/README\\.md$/"],
       "matchStrings": [

@@ -8,7 +8,7 @@ Everything the cluster runs is declared here and reconciled by Flux. There is no
 application code, package manager or test suite — "build" means render manifests
 and "test" means dry-run apply.
 
-Cluster `teamg`: control plane `rpi5` and worker `hedy`, endpoint
+Cluster `teamg`: control plane `nuc` and worker `hedy`, endpoint
 `k8s.essome.internal`.
 
 ## Layout

@@ -27,14 +27,6 @@ spec:
                     operator: NotIn
                     values:
                       - beast
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: NotIn
-                    values:
-                      - rpi5
       securityContext:
         sysctls:
           - name: net.ipv4.ping_group_range

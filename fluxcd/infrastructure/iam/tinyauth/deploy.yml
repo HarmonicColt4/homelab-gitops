@@ -30,14 +30,6 @@ spec:
                     operator: NotIn
                     values:
                       - beast
-          preferredDuringSchedulingIgnoredDuringExecution:
-            - weight: 100
-              preference:
-                matchExpressions:
-                  - key: kubernetes.io/hostname
-                    operator: NotIn
-                    values:
-                      - rpi5
       securityContext:
         fsGroup: 1000
       volumes:

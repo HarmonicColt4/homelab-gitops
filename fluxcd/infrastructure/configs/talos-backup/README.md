@@ -65,18 +65,18 @@ An etcd snapshot contains all Kubernetes state, including cluster Secrets. Treat
    age -d -i ./etcd-backup.age ./latest.snap.zst.age | zstd -d > ./db.snapshot
    shred -u ./etcd-backup.age ./latest.snap.zst.age
    ```
-3. Restore `rpi5` following the Talos disaster recovery guide. If the node is alive and etcd is corrupted, wipe the ephemeral partition and reboot:
+3. Restore `nuc` following the Talos disaster recovery guide. If the node is alive and etcd is corrupted, wipe the ephemeral partition and reboot:
    ```sh
-   talosctl -n 10.25.25.186 reset --graceful=false --reboot --system-labels-to-wipe=EPHEMERAL
+   talosctl -n 10.25.25.190 reset --graceful=false --reboot --system-labels-to-wipe=EPHEMERAL
    ```
    Once etcd is in `Preparing`, bootstrap it from the snapshot:
    ```sh
-   talosctl -n 10.25.25.186 bootstrap --recover-from=./db.snapshot
+   talosctl -n 10.25.25.190 bootstrap --recover-from=./db.snapshot
    ```
    For a full node rebuild, reinstall Talos from the same schematic/secrets/patches, then run the same bootstrap recovery. Finally verify etcd health, `kubectl get nodes`, and Flux reconciliation, then shred `./db.snapshot`.
 
-Persistent volume data is not part of etcd snapshots; it is covered by the existing Longhorn and CloudNativePG backups in Garage. Garage and the Git origin (Gitea) both share TrueNAS, so copies also protect against `rpi5`/cluster loss but not TrueNAS or pool loss; keep an offsite copy of the latest snapshot and recovery keys if needed.
+Persistent volume data is not part of etcd snapshots; it is covered by the existing Longhorn and CloudNativePG backups in Garage. Garage and the Git origin (Gitea) both share TrueNAS, so copies also protect against `nuc`/cluster loss but not TrueNAS or pool loss; keep an offsite copy of the latest snapshot and recovery keys if needed.
 
 ## Defragmentation
 
-After the initial etcd defrag on 2026-12-18, the database was ~85 MB (down from 470 MB) and a compressed/encrypted snapshot is ~33 MB. If fragmentation grows again (`talosctl -n 10.25.25.186 etcd status` shows `DB SIZE` much larger than `IN USE`), schedule a maintenance window: suspend Flux (`flux suspend kustomization/helmrelease --all -n flux-system` and `flux suspend source git --all -n flux-system`), suspend the Longhorn/Renovate CronJobs and CNPG `ScheduledBackup`s, take a manual pre-defrag snapshot, run `talosctl -n 10.25.25.186 etcd defrag`, verify health, then resume everything in reverse order.
+After the initial etcd defrag on 2026-12-18, the database was ~85 MB (down from 470 MB) and a compressed/encrypted snapshot is ~33 MB. If fragmentation grows again (`talosctl -n 10.25.25.190 etcd status` shows `DB SIZE` much larger than `IN USE`), schedule a maintenance window: suspend Flux (`flux suspend kustomization/helmrelease --all -n flux-system` and `flux suspend source git --all -n flux-system`), suspend the Longhorn/Renovate CronJobs and CNPG `ScheduledBackup`s, take a manual pre-defrag snapshot, run `talosctl -n 10.25.25.190 etcd defrag`, verify health, then resume everything in reverse order.

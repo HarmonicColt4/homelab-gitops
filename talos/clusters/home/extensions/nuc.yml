@@ -1,9 +1,9 @@
 ---
-overlay:
-  image: siderolabs/sbc-raspberrypi
-  name: rpi_5
 customization:
   systemExtensions:
     officialExtensions:
+      - siderolabs/intel-ucode
       - siderolabs/iscsi-tools
+      - siderolabs/mei
       - siderolabs/util-linux-tools
+      - siderolabs/i915

@@ -26,8 +26,7 @@ spec:
       retries: 1
       strategy: rollback
   values:
-    # Keep the plugin near the operator: beast is reserved for other workloads,
-    # and rpi5 is only a fallback when both workers are unavailable.
+    # Keep the plugin near the operator.
     tolerations:
       - key: node-role.kubernetes.io/control-plane
         operator: Exists
@@ -41,11 +40,3 @@ spec:
                   operator: NotIn
                   values:
                     - beast
-        preferredDuringSchedulingIgnoredDuringExecution:
-          - weight: 100
-            preference:
-              matchExpressions:
-                - key: kubernetes.io/hostname
-                  operator: NotIn
-                  values:
-                    - rpi5

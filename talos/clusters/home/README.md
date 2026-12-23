@@ -1,79 +1,120 @@
 # Talos Cluster Information
 
-One control plane node and one worker node:
+One control plane node (also schedulable as a worker) and one worker node:
 
-- `rpi5` — control plane
-- `hedy` — worker
+- `nuc` — control plane and worker (`10.25.25.190`)
+  - NVMe `u-longhorn` Longhorn disk at `/var/mnt/longhorn`
+  - 1 TB SATA `u-longhorn-sata` Longhorn disk at `/var/mnt/longhorn-sata`
+- `hedy` — worker (`10.25.25.191`)
 
-**Endpoint**: `k8s.essome.internal`
+The previous arm64 control plane (`rpi5`) was migrated out of etcd, Kubernetes
+and Longhorn and is powered off as a cold spare. Its old patch and extension
+files are in git history.
+
+**Endpoint**: `k8s.essome.internal` (Talos VIP `10.25.25.99`, active on `nuc`)
 **Cluster Name**: `teamg`
 
-```
+```sh
 export ENDPOINT="k8s.essome.internal"
 export CLUSTER_NAME="teamg"
 ```
 
 ## Get schematic
 
+```sh
+curl -X POST --data-binary @extensions/nuc.yml https://factory.talos.dev/schematics
 ```
-curl -X POST --data-binary @extensions.yml https://factory.talos.dev/schematics
-```
+
+The current `nuc`/`hedy` extension schematic is
+`7cb7436598099f6f08817f9364204e32993a687c5adad12f14b00b1532dfa29c` (Talos `v1.14.2`).
 
 ## Config
 
-```
-talosctl gen config --with-secrets secrets.yml $CLUSTER_NAME https://$ENDPOINT:6443 --output configs --with-docs=0 --with-examples=0 -f
+Generate a base config using the existing secrets (never regenerate cluster
+secrets for an existing cluster):
+
+```sh
+talosctl gen config --with-secrets secrets.yml "$CLUSTER_NAME" "https://$ENDPOINT:6443" \
+  --output configs --with-docs=0 --with-examples=0 -f
 ```
 
-## Control Plane
+> **Important:** the running cluster's endpoint is `https://k8s.essome.internal:6443`,
+> but its service-account issuer is `https://k8s.home.arpa:6443`. Preserve the
+> live `KubeServiceAccountConfig.issuer.issuerURL` when building a control-plane
+> config; changing it invalidates existing service-account tokens. Taking the
+> live control-plane config as the base and changing only node-specific
+> documents is the safest way to rebuild a node config.
 
-The control plane patch set is [`patches/common/metrics.yml`](patches/common/metrics.yml),
+## Control Plane (`nuc`)
+
+The control-plane patch set is [`patches/common/metrics.yml`](patches/common/metrics.yml),
 [`patches/cilium.yml`](patches/cilium.yml),
-[`patches/talos-backup.yml`](patches/talos-backup.yml) and the per-node patch.
+[`patches/talos-backup.yml`](patches/talos-backup.yml) and
+[`patches/nuc.yml`](patches/nuc.yml).
 
-```
-talosctl machineconfig patch configs/controlplane.yaml --patch @patches/common/metrics.yml --patch @patches/cilium.yml --patch @patches/talos-backup.yml --patch @patches/<node>.yml --output configs/<node>.yml
-```
-
-> Control-plane nodes keep the default `node-role.kubernetes.io/control-plane:NoSchedule` taint, so
-> workloads that need to run on `rpi5` must carry a matching toleration.
->
-> [`patches/rpi5.yml`](patches/rpi5.yml) also removes the
-> `node.kubernetes.io/exclude-from-external-load-balancers` label so `rpi5` stays a valid
-> LoadBalancer endpoint when the workers are down.
-
-## Worker
-
-The worker patch set is [`patches/common/metrics.yml`](patches/common/metrics.yml), then the per-node patch.
-It does **not** include `cilium.yml` (control-plane-only).
-
-```
-talosctl machineconfig patch configs/worker.yaml --patch @patches/common/metrics.yml --patch @patches/<node>.yml --output configs/<node>.yml
+```sh
+talosctl machineconfig patch configs/controlplane.yaml \
+  --patch @patches/common/metrics.yml \
+  --patch @patches/cilium.yml \
+  --patch @patches/talos-backup.yml \
+  --patch @patches/nuc.yml \
+  --output configs/nuc.yml
 ```
 
-For `hedy` specifically:
+`patches/nuc.yml` sets:
 
-```
-talosctl machineconfig patch configs/worker.yaml --patch @patches/common/metrics.yml --patch @patches/hedy.yml --output configs/hedy.yml
+- hostname `nuc`
+- `net0` link alias for the `enp88s0` MAC, VLAN 25 on `net0.25`, DHCP and VIP
+  `10.25.25.99` on `net0.25`
+- a static `/etc/hosts` entry for `k8s.essome.internal`
+- the Image Factory installer, EPHEMERAL on the NVMe and both Longhorn disks:
+  NVMe `u-longhorn` (`/var/mnt/longhorn`) and SATA `u-longhorn-sata`
+  (`/var/mnt/longhorn-sata`)
+- Longhorn default disk configuration for both paths
+- deletion of the `node.kubernetes.io/exclude-from-external-load-balancers` label
+- deletion of the `node-role.kubernetes.io/control-plane:NoSchedule` taint, so
+  `nuc` is schedulable as a worker (two-node cluster)
+
+> `nuc` is the only control-plane/etcd member. Rebooting it takes the control
+> plane and etcd quorum down until it returns. Keep etcd snapshots current.
+
+## Worker (`hedy`)
+
+The worker patch set is [`patches/common/metrics.yml`](patches/common/metrics.yml), then
+[`patches/hedy.yml`](patches/hedy.yml). It does **not** include `cilium.yml`
+(control-plane-only).
+
+```sh
+talosctl machineconfig patch configs/worker.yaml \
+  --patch @patches/common/metrics.yml \
+  --patch @patches/hedy.yml \
+  --output configs/hedy.yml
 ```
 
 ## Apply Configs
 
+```sh
+talosctl apply-config --insecure --nodes <node-ip> --file configs/<node>.yml
 ```
-talosctl apply-config --insecure --nodes <node> --file configs/<node>.yml
-```
+
+For a fresh install, boot the Talos Image Factory ISO/installer first and apply
+the config to its maintenance-mode address. Already-installed nodes can be
+updated via the normal Talos API without `--insecure`.
 
 ## Talos upgrade
 
-```
-talosctl upgrade --image factory.talos.dev/metal-installer/613e1592b2da41ae5e265e8789429f22e121aab91cb4deb6bc3c0b6262961245:v1.12.1
+Use the Image Factory installer image matching the node schematic:
+
+```sh
+talosctl upgrade --nodes <node-ip> \
+  --image factory.talos.dev/metal-installer/7cb7436598099f6f08817f9364204e32993a687c5adad12f14b00b1532dfa29c:v1.14.2
 ```
 
 ## Kubernetes upgrade
 
 Keep every control plane node on the same Kubernetes minor version. Upgrade with:
 
-```
+```sh
 talosctl upgrade-k8s --to <version>
 ```
 
@@ -83,12 +124,16 @@ talosctl upgrade-k8s --to <version>
 > reaches the API through the shared endpoint (KubePrism/VIP), it can land on the older
 > API server, the informer never syncs, and the scheduler stays unready (`/readyz` 500).
 
-## Historical: hedy migration
+## Node migrations
 
-`hedy` was migrated from control plane to worker. The current state is a single control plane
-(`rpi5`) with worker `hedy`. The old migration steps are no longer applicable.
+- `hedy` was migrated from control plane to worker before the cluster moved to
+  a single control-plane topology.
+- The Raspberry Pi 5 node was replaced by `nuc` as the control plane in December
+  2026; `nuc` is control plane + worker and `hedy` remains a worker. Longhorn
+  volumes were migrated from the Raspberry Pi 5 node to `nuc` and now have two
+  replicas across `nuc` and `hedy`.
 
-## Migrating to Cilium (kube-proxy replacement)
+## Cilium (kube-proxy replacement)
 
 The cluster runs Cilium as its CNI with kube-proxy replacement. The default Talos
 CNI (flannel) and kube-proxy are disabled by
@@ -96,49 +141,16 @@ CNI (flannel) and kube-proxy are disabled by
 
 `KubeFlannelCNIConfig` and `KubeProxyConfig` are cluster-level documents that
 only exist in the **control plane** machine config, so this patch is applied to
-the control plane (`rpi5`) only — **never** to a worker. Workers need no CNI
+the control plane (`nuc`) only — **never** to a worker. Workers need no CNI
 change: disabling flannel/kube-proxy on the control plane removes the
 `kube-flannel` and `kube-proxy` DaemonSets cluster-wide.
 
 Cilium itself is deployed by Flux from
 [`fluxcd/infrastructure/controllers/cilium`](../../../fluxcd/infrastructure/controllers/cilium).
-
-> **Warning:** This is a disruptive, scheduled-maintenance operation. Removing
-> flannel and kube-proxy before Cilium is running causes a short cluster-wide
-> network outage. `rpi5` is the only control-plane/etcd member, so rebooting it
-> also takes the control plane down.
-
-Cutover order:
-
-1. Apply the updated control plane machine config to `rpi5` (the manual
-   `talosctl machineconfig patch` workflow above, including `patches/cilium.yml`).
-   Workers (`hedy`) need no change.
-2. Merge the Cilium manifests so Flux installs Cilium (or `kubectl apply` the
-   rendered manifest) immediately after the config change.
-3. Restart workloads so pods obtain Cilium IPs.
-4. Validate: `cilium status`, `cilium connectivity test`, `kubectl get nodes`,
-   DNS, Traefik ingress, Longhorn and CNPG health.
-5. **Take over LoadBalancer IPs with Cilium.** Cilium now owns the LB IP pool
-   ([`fluxcd/infrastructure/configs/cilium-lb.yml`](../../../fluxcd/infrastructure/configs/cilium-lb.yml))
-   and announces the VIPs over L2 (`l2announcements.enabled` in the Cilium
-   HelmRelease). Every LoadBalancer Service has been re-annotated from
-   `metallb.io/loadBalancerIPs` / `metallb.io/allow-shared-ip` to
-   `lbipam.cilium.io/ips` / `lbipam.cilium.io/sharing-key`. Confirm each VIP is
-   assigned and reachable (`kubectl get svc -A`, `cilium status`).
-6. **Remove MetalLB.** Once Cilium is announcing every VIP, delete the MetalLB
-   controller manifests and the `IPAddressPool`/`L2Advertisement` config. The
-   MetalLB entries have already been dropped from the Flux kustomizations, so
-   the remaining step is to delete the live MetalLB resources (and the
-   `metallb-system` namespace) from the cluster.
-
-> **Warning — the LB swap must be atomic.** MetalLB's speaker and Cilium's L2
-> announcer must **never** ARP for the same VIP at the same time. If both are
-> active for a given address, the two nodes answer ARP for the same IP and
-> traffic is black-holed or flapped. Perform the annotation swap and the MetalLB
-> teardown in a single maintenance window: re-annotate the Services and let
-> Cilium claim the IPs, then immediately remove MetalLB before it re-claims
-> them. Do not leave both controllers running against the same pool.
+LoadBalancer VIPs are allocated by Cilium LB IPAM
+([`fluxcd/infrastructure/configs/cilium-lb.yml`](../../../fluxcd/infrastructure/configs/cilium-lb.yml))
+and announced over L2 on the VLAN 25 interfaces.
 
 Rollback: revert the control plane machine config (re-enable flannel +
 kube-proxy) and remove the Cilium manifests, then restart workloads. This
-requires a second disruption window, so keep the pre-change config ready.
+requires a maintenance window, so keep the pre-change config ready.

@@ -1,0 +1,92 @@
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+hostname: nuc
+auto: off
+---
+apiVersion: v1alpha1
+kind: LinkAliasConfig
+name: net0
+selector:
+  match: mac(link.permanent_addr) == "48:21:0b:33:3b:8b"
+---
+apiVersion: v1alpha1
+kind: VLANConfig
+name: net0.25
+vlanID: 25
+parent: net0
+---
+apiVersion: v1alpha1
+kind: DHCPv4Config
+name: net0.25
+---
+apiVersion: v1alpha1
+kind: Layer2VIPConfig
+name: 10.25.25.99
+link: net0.25
+---
+apiVersion: v1alpha1
+kind: StaticHostConfig
+name: 10.25.25.99
+hostnames:
+  - k8s.essome.internal
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+  image: factory.talos.dev/metal-installer/7cb7436598099f6f08817f9364204e32993a687c5adad12f14b00b1532dfa29c:v1.14.2
+provisioning:
+  diskSelector:
+    match: disk.dev_path == "/dev/nvme0n1"
+  wipe: true
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+provisioning:
+  diskSelector:
+    match: system_disk
+  minSize: 100GiB
+  maxSize: 100GiB
+  grow: false
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: longhorn
+provisioning:
+  diskSelector:
+    match: disk.transport == 'nvme'
+  grow: true
+  minSize: 1GiB
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: longhorn-sata
+provisioning:
+  diskSelector:
+    match: disk.dev_path == "/dev/sda"
+  grow: true
+  minSize: 1GiB
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+labels:
+  node.longhorn.io/create-default-disk: config
+  node.kubernetes.io/exclude-from-external-load-balancers:
+    $patch: delete
+annotations:
+  node.longhorn.io/default-disks-config: '[
+    {
+    "path": "/var/mnt/longhorn",
+    "allowScheduling": true,
+    "storageReserved": 0
+    },
+    {
+    "path": "/var/mnt/longhorn-sata",
+    "allowScheduling": true,
+    "storageReserved": 0
+    }
+    ]'
+taints:
+  node-role.kubernetes.io/control-plane:
+    $patch: delete

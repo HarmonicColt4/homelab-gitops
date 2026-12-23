@@ -25,7 +25,7 @@ spec:
 
   # One instance per available node. `required` pod anti-affinity is deliberate:
   # the per-app clusters used `preferred`, which silently put both replicas on hedy.
-  # beast is hard-excluded; rpi5 is only a fallback.
+  # beast is hard-excluded.
   affinity:
     podAntiAffinityType: required
     tolerations:
@@ -40,14 +40,6 @@ spec:
                 operator: NotIn
                 values:
                   - beast
-      preferredDuringSchedulingIgnoredDuringExecution:
-        - weight: 100
-          preference:
-            matchExpressions:
-              - key: kubernetes.io/hostname
-                operator: NotIn
-                values:
-                  - rpi5
 
   resources:
     requests:

@@ -11,4 +11,4 @@ spec:
       match: Host(`garage.teamg.app`) && PathPrefix(`/`)
       services:
         - name: truenas
-          port: 30186
+          port: 30190

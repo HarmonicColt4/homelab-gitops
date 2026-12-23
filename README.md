@@ -66,7 +66,7 @@ Seven TrueNAS Apps are installed, all running. Versions are
 
 | App                | State   | Version                  | Ports                                        | Reached via                                     | uid:gid |
 | ------------------ | ------- | ------------------------ | -------------------------------------------- | ----------------------------------------------- | ------- |
-| `garage`           | RUNNING | 1.3.1 (v2.6.0)           | 30186 UI, 30187 RPC, 30188 S3, 30189 S3-web, 30190 admin | `garage.teamg.app` → 30186              | 568:568 |
+| `garage`           | RUNNING | 1.3.1 (v2.6.0)           | 30187 RPC, 30188 S3, 30189 S3-web, 30190 Web UI/admin | `garage.teamg.app` → 30190              | 568:568 |
 | `qbittorrent`      | RUNNING | 1.4.25 (5.3.1)           | 30024 web, 51413 TCP/UDP (BitTorrent)        | `qbit.teamg.app` → 30024                        | 568:568 |
 | `sabnzbd`          | RUNNING | 1.3.27 (5.2.0)           | 30055 web                                    | `sabnzbd.teamg.app` → 30055                     | 568:568 |
 | `jellyfin`         | RUNNING | 1.3.27 (12.4)            | 30013 web, 30014 HTTPS, 7359/udp discovery   | `jellyfin.teamg.app` → 30013                    | 568:568 |
@@ -77,8 +77,8 @@ Seven TrueNAS Apps are installed, all running. Versions are
 App-specific notes:
 
 - **`garage`** — S3-compatible object store plus web UI. The MCP uses the
-  **Admin API on 30190**, not the S3 port 30188 or UI port 30186. Config and
-  metadata are on the `fast` pool
+  **Admin API on 30190** (which also serves the Web UI at `/ui/`), not the S3
+  port 30188. Config and metadata are on the `fast` pool
   (`/mnt/fast/app-volumes/garage/{config,meta,snapshots}`), bucket data on
   `/mnt/media/apps/garage`.
 - **`qbittorrent`** — config on `/mnt/fast/app-volumes/qbittorent` (note the
@@ -195,7 +195,7 @@ Replication tasks (all enabled, PUSH):
 Only the Traefik objects in
 [`fluxcd/infrastructure/configs/traefik/`](fluxcd/infrastructure/configs/traefik/)
 are GitOps-managed: an `ExternalName` service `truenas` → `truenas.essome.internal`
-and IngressRoutes `garage` (30186), `gitea` (`git.teamg.app` → 30008),
+and IngressRoutes `garage` (30190), `gitea` (`git.teamg.app` → 30008),
 `jellyfin` (30013), `qbit` (`qbit.teamg.app` → 30024) and `sabnzbd`
 (`sabnzbd.teamg.app` → 30055). All use the
 `websecure` entryPoint with the wildcard cert and no `tls:` block.

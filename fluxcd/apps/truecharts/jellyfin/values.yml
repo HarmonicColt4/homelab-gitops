@@ -1,0 +1,46 @@
+---
+persistence:
+  data:
+    size: 10Gi
+  cache:
+    type: pvc
+    size: 5Gi
+  movies:
+    enabled: true
+    type: nfs
+    server: truenas.essome.internal
+    path: /mnt/media/movies
+    mountPath: /movies
+    readOnly: true
+  shows:
+    enabled: true
+    type: nfs
+    server: truenas.essome.internal
+    path: /mnt/media/shows
+    mountPath: /shows
+    readOnly: true
+  anime:
+    enabled: true
+    type: nfs
+    server: truenas.essome.internal
+    path: /mnt/media/anime
+    mountPath: /anime
+    readOnly: true
+workload:
+  main:
+    replicas: 1
+    podSpec:
+      nodeSelector:
+        kubernetes.io/hostname: nuc
+      containers:
+        main:
+          env:
+            JELLYFIN_PublishedServerUrl: https://jellyfin.teamg.app
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+              gpu.intel.com/i915: 1

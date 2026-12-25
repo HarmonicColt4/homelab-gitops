@@ -25,8 +25,14 @@ export CLUSTER_NAME="teamg"
 curl -X POST --data-binary @extensions/nuc.yml https://factory.talos.dev/schematics
 ```
 
-The current `nuc`/`hedy` extension schematic is
-`7cb7436598099f6f08817f9364204e32993a687c5adad12f14b00b1532dfa29c` (Talos `v1.14.2`).
+The current `nuc` extension schematic is
+`f1f8d6baf3f075c2ffda68eaac86916979962407b3364a4b920a8acfceb245a5` (Talos `v1.14.2`),
+which adds `i915.enable_guc=2` via `customization.extraKernelArgs` so GuC/HuC
+load on Tiger Lake for Jellyfin low-power QSV encoding. The parameter is baked
+into the UKI kernel command line; `KernelModuleConfig` is too late because the
+`i915` extension module is already loaded by the time the config controller
+runs. `hedy` still uses the prior `7cb7436598099f6f08817f9364204e32993a687c5adad12f14b00b1532dfa29c`
+schematic.
 
 ## Config
 
@@ -74,6 +80,9 @@ talosctl machineconfig patch configs/controlplane.yaml \
 - deletion of the `node.kubernetes.io/exclude-from-external-load-balancers` label
 - deletion of the `node-role.kubernetes.io/control-plane:NoSchedule` taint, so
   `nuc` is schedulable as a worker (two-node cluster)
+- Image Factory `extraKernelArgs: [i915.enable_guc=2]`, baked into the UKI
+  kernel command line so GuC/HuC load on Tiger Lake and Jellyfin can use
+  low-power QSV encoding (requires booting/upgrading to the installer image)
 
 > `nuc` is the only control-plane/etcd member. Rebooting it takes the control
 > plane and etcd quorum down until it returns. Keep etcd snapshots current.
@@ -107,7 +116,7 @@ Use the Image Factory installer image matching the node schematic:
 
 ```sh
 talosctl upgrade --nodes <node-ip> \
-  --image factory.talos.dev/metal-installer/7cb7436598099f6f08817f9364204e32993a687c5adad12f14b00b1532dfa29c:v1.14.2
+  --image factory.talos.dev/metal-installer/f1f8d6baf3f075c2ffda68eaac86916979962407b3364a4b920a8acfceb245a5:v1.14.2
 ```
 
 ## Kubernetes upgrade

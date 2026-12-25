@@ -10,6 +10,7 @@ resources:
   - cloudflareddns
   - home-assistant
   - immich
+  - jellyfin
   - paperless-ngx
   - postgres
   - seerr

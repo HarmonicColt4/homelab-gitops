@@ -61,7 +61,7 @@ over SSH with `midclt` (for example `ssh ts 'midclt call app.query'`).
 
 ### Apps
 
-Seven TrueNAS Apps are installed, all running. Versions are
+Six TrueNAS Apps are installed, all running. Versions are
 `chart_version (upstream_version)`.
 
 | App                | State   | Version                  | Ports                                        | Reached via                                     | uid:gid |
@@ -69,7 +69,6 @@ Seven TrueNAS Apps are installed, all running. Versions are
 | `garage`           | RUNNING | 1.3.1 (v2.6.0)           | 30187 RPC, 30188 S3, 30189 S3-web, 30190 Web UI/admin | `garage.teamg.app` → 30190              | 568:568 |
 | `qbittorrent`      | RUNNING | 1.4.25 (5.3.1)           | 30024 web, 51413 TCP/UDP (BitTorrent)        | `qbit.teamg.app` → 30024                        | 568:568 |
 | `sabnzbd`          | RUNNING | 1.3.27 (5.2.0)           | 30055 web                                    | `sabnzbd.teamg.app` → 30055                     | 568:568 |
-| `jellyfin`         | RUNNING | 1.3.27 (12.4)            | 30013 web, 30014 HTTPS, 7359/udp discovery   | `jellyfin.teamg.app` → 30013                    | 568:568 |
 | `gitea`            | RUNNING | 1.6.64 (28.4.0-rootless) | 30008 web, 30009 SSH                         | `git.teamg.app` → 30008; Git origin over 30009  | 1000:1000 |
 | `gitea-act-runner` | RUNNING | 1.2.26 (6.2.0)           | none (outbound only)                         | —                                               | 568:568 |
 | `netbootxyz`       | RUNNING | 1.3.20 (0.7.6-nbxyz29)   | 31010 HTTP, 31011 assets, host network       | —                                               | 568:568 |
@@ -102,9 +101,6 @@ App-specific notes:
   the SABnzbd UI, and `host_whitelist` must include `truenas.essome.internal`
   and `sabnzbd.teamg.app`. Used by Sonarr/Radarr/Prowlarr as
   `truenas.essome.internal:30055`.
-- **`jellyfin`** — media from `/mnt/media/{anime,movies,shows}`; config and
-  transcode cache on `/mnt/fast/app-volumes/jellyfin`. The updater env has a
-  commented `# EXCLUDE_APPS=jellyfin` example for pinning it; it is not active.
 - **`gitea`** — rootless Gitea with a `postgres:18.7-trixie` sidecar. Config,
   data and PostgreSQL data live under `/mnt/fast/app-volumes/gitea/`. This is
   the Git origin for Flux, described under [Reconciliation](#reconciliation).
@@ -129,9 +125,9 @@ Notable datasets:
 - `media/` — `books`, `movies`, `shows`, `anime`, `downloads`, `games`,
   `archive` (incl. `football`), `immich`, `longhorn/production`, `opencloud`,
   `apps/garage`.
-- `fast/app-volumes/` — app config/cache for `garage`, `gitea`, `jellyfin`,
-  `nextcloud`, `qbittorent`; Docker images and `ix-apps` app mounts
-  also live on this pool.
+- `fast/app-volumes/` — app config/cache for `garage`, `gitea`, `nextcloud`,
+  `qbittorent`, and the legacy Jellyfin rollback dataset; Docker images and
+  `ix-apps` app mounts also live on this pool.
 - `backups/important/` — `fast`, `media` (incl. `immich`, `longhorn`,
   `opencloud`), `talos`; plus `backups/nextcloud`.
 
@@ -151,7 +147,7 @@ NFS exports (all read-write, `maproot_user=root`, no host/network restrictions):
 | `/mnt/media/movies`              | Movies    |
 | `/mnt/media/shows`               | TV Shows  |
 | `/mnt/media/archive/football`    | Football  |
-| `/mnt/fast/app-volumes/jellyfin` | —         |
+| `/mnt/fast/app-volumes/jellyfin` | Legacy Jellyfin rollback |
 
 SMB shares: `Downloads`, `Games`, `Archive`, `Football` — respectively
 `/mnt/media/downloads`, `/mnt/media/games`, `/mnt/media/archive`,
@@ -196,7 +192,7 @@ Only the Traefik objects in
 [`fluxcd/infrastructure/configs/traefik/`](fluxcd/infrastructure/configs/traefik/)
 are GitOps-managed: an `ExternalName` service `truenas` → `truenas.essome.internal`
 and IngressRoutes `garage` (30190), `gitea` (`git.teamg.app` → 30008),
-`jellyfin` (30013), `qbit` (`qbit.teamg.app` → 30024) and `sabnzbd`
+`qbit` (`qbit.teamg.app` → 30024) and `sabnzbd`
 (`sabnzbd.teamg.app` → 30055). All use the
 `websecure` entryPoint with the wildcard cert and no `tls:` block.
 
@@ -235,6 +231,7 @@ NAS.
 | [`truecharts`](fluxcd/apps/truecharts) | TrueCharts HelmReleases (`global-values` plus `<app>-values`).                   |
 
 Operational guides live next to the workload manifests they describe:
+[`jellyfin`](fluxcd/apps/truecharts/jellyfin/README.md),
 [`bookorbit`](fluxcd/apps/bookorbit/README.md),
 [`opencloud`](fluxcd/apps/opencloud/README.md),
 [`paperless-ngx`](fluxcd/apps/truecharts/paperless-ngx/README.md),

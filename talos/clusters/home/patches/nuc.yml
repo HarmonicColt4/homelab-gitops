@@ -34,7 +34,7 @@ hostnames:
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 installer:
-  image: factory.talos.dev/metal-installer/7cb7436598099f6f08817f9364204e32993a687c5adad12f14b00b1532dfa29c:v1.14.2
+  image: factory.talos.dev/metal-installer/f1f8d6baf3f075c2ffda68eaac86916979962407b3364a4b920a8acfceb245a5:v1.14.2
 provisioning:
   diskSelector:
     match: disk.dev_path == "/dev/nvme0n1"

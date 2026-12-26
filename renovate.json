@@ -40,7 +40,7 @@
       "customType": "regex",
       "description": "Track the PostgreSQL image of the shared CNPG cluster (tags are <major>.<minor>-standard-trixie; the suffix is captured as compatibility so Renovate never switches to system/minimal)",
       "managerFilePatterns": [
-        "/^fluxcd/apps/truecharts/postgres/(?:recovery/)?cluster\\.yml$/"
+        "/^fluxcd/infrastructure/databases/(?:recovery/)?cluster\\.yml$/"
       ],
       "matchStrings": [
         "imageName: (?<depName>ghcr\\.io/cloudnative-pg/postgresql):(?<currentValue>\\d+\\.\\d+-standard-trixie)@(?<currentDigest>sha256:[a-f0-9]+)"

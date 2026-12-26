@@ -79,7 +79,7 @@ reconcile) only as an emergency break-glass path.
 
 The `bookorbit` database, role, and the `uuid-ossp`, `pg_trgm`, `unaccent`,
 and `vector` extensions are declared in
-`fluxcd/apps/truecharts/postgres/databases.yml`. The shared cluster's Barman
+`fluxcd/infrastructure/databases/databases.yml`. The shared cluster's Barman
 backups cover the database automatically.
 
 The app builds `DATABASE_URL` from the `POSTGRES_*` values in `config.env` plus

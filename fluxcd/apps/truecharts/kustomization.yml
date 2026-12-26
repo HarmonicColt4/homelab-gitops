@@ -12,7 +12,6 @@ resources:
   - immich
   - jellyfin
   - paperless-ngx
-  - postgres
   - seerr
   - prowlarr
   - profilarr

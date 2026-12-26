@@ -15,7 +15,7 @@ Cluster `teamg`: single-node `nuc` (control plane and worker), endpoint
 
 | Path                             | Description                                                                                             |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| [`fluxcd/`](fluxcd)              | Flux GitOps configuration: `apps`, `infrastructure` (controllers, configs, iam, monitoring), `cluster`. |
+| [`fluxcd/`](fluxcd)              | Flux GitOps configuration: `apps`, `infrastructure` (controllers, configs, databases, iam, monitoring), `cluster`. |
 | [`talos/`](talos)                | Talos machine configuration for the `home` cluster (extensions, patches, secrets).                      |
 | [`terraform/`](terraform)        | Talos schematic and node modules, plus the `talos-clusters/home` root module. Proxmox is no longer used; the root module is reference-only. |
 | Per-app guides                   | Operational `README.md` files next to each workload's manifests under [`fluxcd/`](fluxcd).              |
@@ -32,9 +32,11 @@ Cluster `teamg`: single-node `nuc` (control plane and worker), endpoint
   (`ssh://git@truenas.essome.internal:30009/gpenda/homelab-gitops.git`, branch `main`,
   10m interval), and the `flux-system` Kustomization reconciles from
   [`fluxcd/cluster`](fluxcd/cluster).
+- [`infrastructure.yml`](fluxcd/cluster/infrastructure.yml) declares the
+  infrastructure Kustomizations; `infra-databases` depends on `infra-configs`.
 - [`apps.yml`](fluxcd/cluster/apps.yml) declares `apps` (path `./fluxcd/apps`)
   and `truecharts-apps` (path `./fluxcd/apps/truecharts`); both depend on
-  `infra-configs` and decrypt SOPS secrets with the `sops-age` secret.
+  `infra-databases` and decrypt SOPS secrets with the `sops-age` secret.
 - Workloads live in their own namespaces; HelmReleases are created in
   `flux-system` and select the workload namespace with `targetNamespace`.
 
@@ -240,7 +242,7 @@ Operational guides live next to the workload manifests they describe:
 [`bookorbit`](fluxcd/apps/bookorbit/README.md),
 [`opencloud`](fluxcd/apps/opencloud/README.md),
 [`paperless-ngx`](fluxcd/apps/truecharts/paperless-ngx/README.md),
-[`postgres`](fluxcd/apps/truecharts/postgres/README.md),
+[`postgres`](fluxcd/infrastructure/databases/README.md),
 [`talos-backup`](fluxcd/infrastructure/configs/talos-backup/README.md),
 [`tinyauth`](fluxcd/infrastructure/iam/tinyauth/README.md),
 [`windows-exporter`](fluxcd/infrastructure/monitoring/kube-prometheus-stack/README.md).

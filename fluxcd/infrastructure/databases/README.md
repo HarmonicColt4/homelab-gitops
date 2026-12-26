@@ -11,7 +11,7 @@ Two CNPG clusters serve the whole cluster. The operator is the upstream
 
 | Item       | Value                                                                 |
 | ---------- | --------------------------------------------------------------------- |
-| Manifests  | `fluxcd/apps/truecharts/postgres/`                                     |
+| Manifests  | `fluxcd/infrastructure/databases/` (`infra-databases` Kustomization)    |
 | Operator   | `fluxcd/infrastructure/controllers/cnpg/` (`cloudnative-pg` 0.29.2)    |
 | Storage    | `longhorn`, 2Gi data + 1Gi WAL per instance, `resizeInUseVolumes` on   |
 | HA         | 1 instance on single-node `nuc`, `enablePDB: false` (backups are recovery) |
@@ -111,7 +111,7 @@ own WAL under `serverName: shared-db-restore`, so the live cluster and its
 backups are untouched.
 
 ```sh
-kubectl apply -f fluxcd/apps/truecharts/postgres/recovery/cluster.yml
+kubectl apply -f fluxcd/infrastructure/databases/recovery/cluster.yml
 kubectl -n postgres wait --for condition=Ready --timeout=600s cluster shared-db-restore
 kubectl -n postgres exec shared-db-restore-1 -c postgres -- psql -U postgres -c '\l'
 kubectl -n postgres delete cluster shared-db-restore

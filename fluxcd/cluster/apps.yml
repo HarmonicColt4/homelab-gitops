@@ -6,7 +6,7 @@ metadata:
   namespace: flux-system
 spec:
   dependsOn:
-    - name: infra-configs
+    - name: infra-databases
   interval: 1h
   timeout: 10m
   sourceRef:
@@ -27,7 +27,7 @@ metadata:
   namespace: flux-system
 spec:
   dependsOn:
-    - name: infra-configs
+    - name: infra-databases
   interval: 1h
   timeout: 10m
   sourceRef:

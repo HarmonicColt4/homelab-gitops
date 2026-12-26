@@ -77,6 +77,12 @@ dashboard:
 
 database:
   journal_mode: wal
+
+bot_desktop:
+  auto_start: true
+  placement: gateway
+  geometry: 1440x900
+  idle_stop_minutes: 30
 ```
 
 The managed layer deliberately does **not** override `model`, `providers`,
@@ -88,6 +94,41 @@ files.
 
 `workingDir: /opt/data` keeps profile `terminal.cwd: "."` anchored to the
 Hermes home.
+
+## Browser use
+
+The image ships a bundled Chromium (`/opt/hermes/tools/chromium-1254/`, pinned
+by `/etc/hermes/chromium-executable-path`) and the Bot Desktop stack (`Xvnc` +
+Xfce). The workstation real-browser profiles were not migrated, so every
+profile's PVC config now uses:
+
+- `browser.use_real_profile: false` and `browser.cdp_url: ""`
+- a persistent profile under
+  `/opt/data/browser-profile/chromium` (default) or
+  `/opt/data/profiles/<profile>/browser-profile/chromium`
+- `chromium_args: [--no-sandbox, --disable-gpu, --disk-cache-size=268435456]`
+- `browser.allow_private_urls: false` (public web only; change per profile if
+  LAN/internal browsing is needed)
+
+`document-handler` and `gym-trainer` run headless. `financial-planner`,
+`marketplace-seller` and `job-hunt` use `browser.headed: true`, which starts
+their per-profile Bot Desktop screen on demand. The Deployment limit is 6 GiB
+to leave headroom for Xvnc/Xfce plus Chromium. `bot_desktop.idle_stop_minutes:
+30` stops an idle screen while preserving the Chromium profile on the PVC.
+
+Cron browser jobs (`financial-planner` ASB import, `job-hunt` public-sector
+sweep) need `approvals.cron_mode: approve` in their profile configs; those two
+profiles carry that override. `marketplace-seller` already had it, and its
+cron prompts/skills use `browser_exec(session='marketplace')` with the
+persistent Bot Desktop profile rather than `local=True`.
+
+For a one-time interactive sign-in, start the profile's Bot Desktop screen and
+bridge its private RFB Unix socket only over a temporary pod-local TCP listener
+and `kubectl port-forward` to the workstation; connect with `vncviewer` on
+loopback, complete the login, then stop both. Never expose the raw VNC port via
+a Service or Ingress. `financial-planner`'s ASB login is stored in the profile
+vault (`browser_vault`); `marketplace-seller` sign-ins (Facebook/Trade Me) are
+kept in its persistent Bot Desktop profile on the PVC.
 
 ## Profiles and profile-scoped services
 
@@ -176,8 +217,25 @@ it explicitly rather than removing this guard.
 - Paths were rewritten from `/home/gpenda/.hermes` → `/opt/data` and
   `/home/gpenda/hermes-projects` → `/opt/data/hermes-projects` in configs,
   cron prompts, skills, workspace/job-search files, memories, project files,
-  session metadata and operational SQLite columns. Historical transcripts,
-  logs, cron outputs and backups were left untouched.
+  session metadata and operational SQLite columns.
+- 2026-12-27 follow-up (`/opt/data/backups/20261227-browser-path-fix/`):
+  - rewrote migrated path roots in `messages.content`, `api_content`,
+    `tool_calls` and `display_metadata` across the five affected profile DBs
+    (gym-trainer had none); message IDs, timestamps, session lineage and
+    `state_meta` receipt identity fields were preserved.
+  - restored the missing `shot.png` browser screenshots from the workstation
+    under `/opt/data/.config/browser-harness/tmp/`, the local
+    `job-digest-2026-12-26-2045.md` scratch file, and the small memory backup
+    tarballs; added the Bot Desktop browser profile directories.
+  - fixed active operational paths in `scripts/discord_post.py` (now resolves
+    `.secrets/discord_webhook.txt` via `HERMES_HOME`), `outlook.py`,
+    `fare_scan.py`, ASB/marketplace/job-hunt memories and skills, pending memory
+    payloads, and reset the stale host `spawn-ledger.json` to `[]`.
+  - Historical reasoning text, frozen `system_prompts` snapshots, terminal log
+    transcripts, cron outputs, backups, intentional `/home/gpenda/.hermes`
+    receipt identity fields, settled delivery records and Hindsight memory
+    banks still contain old workstation strings; these are historical records,
+    not active settings.
 - Profile cleanup: `phone-harness` removed from plugin lists/metadata/toolsets
   and directories deleted; LM Studio `providers.remote` removed; dangling
   `vault.bitwarden` blocks removed; `--password-store=kwallet6` removed from
@@ -254,14 +312,22 @@ recurring job group backs it up every 4 hours to Garage.
   entrypoint must chown `/opt/data` then drop to UID 10000). `restricted` audit
   and warn levels flag it.
 - No NetworkPolicy yet; the agent needs broad outbound access.
-- Browser profiles are intentionally not migrated; re-authenticate manually.
+- Browser profiles are now per-profile persistent Chromium directories on the
+  PVC, not workstation real-browser snapshots. Sign in once per site in the
+  container (temporary VNC/Bot Desktop takeover); Hindsight memory banks retain
+  historical old-path references unless separately curated.
+- Large one-time message path metadata updates are applied to the PVC; future
+  Hermes image upgrades should not be assumed to preserve those edits if a
+  migration rewrites SQLite schemas.
 - `job-hunt`'s empty `gitea`/`kubernetes` MCP entries log a harmless
   connection warning; they are intentionally not wired.
 - The root hook approval file applies to root; named-profile hooks log a
   pre-existing "not allowlisted" warning and are skipped. The vault Bitwarden
   integration is removed because it pointed at the workstation binary.
-- Historical logs, cron outputs, config backups and `.curator_ledger.jsonl`
-  still contain `/home/gpenda` strings; only operational paths were rewritten.
+- Historical reasoning text, cron outputs, old config backups,
+  `.curator_ledger.jsonl` and Hindsight memories still contain `/home/gpenda`
+  or `~/.hermes` strings; active settings, operational scripts, recent
+  message artifact paths and recovered Library files were rewritten.
 - The v1.1.1 image is newer than the workstation's v1.1.0; minor config schema
   migrations are applied by Hermes on load and the imported profiles were
   verified with `mcp test`, `cron list` and API health checks.

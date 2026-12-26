@@ -22,3 +22,12 @@ dashboard:
 
 database:
   journal_mode: wal
+
+# Give headed profiles (financial-planner, marketplace-seller, job-hunt) a
+# per-profile Xvnc/Xfce Bot Desktop on demand. The screen idles out, while the
+# Chromium user-data directory stays on the PVC for persistent sign-ins.
+bot_desktop:
+  auto_start: true
+  placement: gateway
+  geometry: 1440x900
+  idle_stop_minutes: 30

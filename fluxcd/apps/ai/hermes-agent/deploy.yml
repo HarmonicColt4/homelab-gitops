@@ -146,7 +146,9 @@ spec:
               memory: 2Gi
             limits:
               cpu: "2"
-              memory: 4Gi
+              # Browser use adds Xvnc/Xfce for headed Bot Desktop profiles plus
+              # Chromium. 6 GiB leaves safe headroom over the idle gateway.
+              memory: 6Gi
           volumeMounts:
             - name: data
               mountPath: /opt/data

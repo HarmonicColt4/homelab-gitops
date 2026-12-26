@@ -1,0 +1,198 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hermes-agent
+  labels:
+    app: hermes-agent
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  # One SQLite data directory on a ReadWriteOnce Longhorn volume. A rolling
+  # update would try to attach the same claim to two pods and deadlock on a
+  # multi-attach, so the old pod must release it before the new one starts.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: hermes-agent
+  template:
+    metadata:
+      labels:
+        app: hermes-agent
+    spec:
+      # The image is multi-arch; the cluster is amd64. This also keeps the
+      # agent off any arm64 control-plane node.
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      automountServiceAccountToken: false
+      # The s6 supervisor stops the gateway and flushes SQLite on shutdown.
+      terminationGracePeriodSeconds: 60
+      # Profile configs use terminal.cwd: ".". Starting in /opt/data keeps
+      # relative terminal commands anchored to the Hermes home.
+      workingDir: /opt/data
+      securityContext:
+        # Root is required: the image's s6 entrypoint remaps the hermes user
+        # to HERMES_UID/HERMES_GID (10000), chowns /opt/data and then drops
+        # privileges itself. There is deliberately no fsGroup: the entrypoint
+        # owns the recursive chown, and fsGroup would walk the volume on every
+        # mount.
+        runAsUser: 0
+        runAsGroup: 0
+        runAsNonRoot: false
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: hermes-agent
+          image: nousresearch/hermes-agent:v1.1.1-desktop
+          imagePullPolicy: IfNotPresent
+          # Never override the entrypoint: it runs s6-overlay, which performs
+          # the /opt/data chown and supervises the gateway. These args are
+          # appended to the image entrypoint and route through the supervisor
+          # to `hermes gateway run`.
+          args:
+            - gateway
+            - run
+          env:
+            - name: HERMES_UID
+              value: "10000"
+            - name: HERMES_GID
+              value: "10000"
+            - name: TZ
+              value: Pacific/Auckland
+            - name: HERMES_MANAGED_DIR
+              value: /etc/hermes
+            # The v1.1.1 image otherwise auto-installs its new default catalog
+            # plugins (qqbot, weixin) into profile configs on boot. Existing
+            # profiles keep their original plugin sets.
+            - name: HERMES_DISABLE_LAZY_INSTALLS
+              value: "1"
+            - name: API_SERVER_ENABLED
+              value: "true"
+            - name: API_SERVER_HOST
+              value: 0.0.0.0
+            - name: API_SERVER_PORT
+              value: "8642"
+            # Pocket-ID OIDC for the gateway Webapp. The client id is a public
+            # PKCE client and is sealed with the other secrets below.
+            - name: HERMES_DASHBOARD_OIDC_ISSUER
+              value: https://id.teamg.app
+            - name: API_SERVER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-agent-secret
+                  key: API_SERVER_KEY
+            - name: HERMES_DASHBOARD_OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-agent-secret
+                  key: HERMES_DASHBOARD_OIDC_CLIENT_ID
+            - name: WHISPER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-agent-secret
+                  key: WHISPER_API_KEY
+            - name: LINKEDIN_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-agent-secret
+                  key: LINKEDIN_MCP_TOKEN
+            - name: ACTUAL_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-agent-secret
+                  key: ACTUAL_MCP_TOKEN
+            - name: WGER_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-agent-secret
+                  key: WGER_MCP_TOKEN
+            - name: PAPERLESS_MCP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-agent-secret
+                  key: PAPERLESS_MCP_TOKEN
+            - name: OPENCODE_GO_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-agent-secret
+                  key: OPENCODE_GO_API_KEY
+          ports:
+            - name: api
+              containerPort: 8642
+              protocol: TCP
+            - name: webapp
+              containerPort: 9120
+              protocol: TCP
+          # Root filesystem stays writable: s6 writes its supervision tree
+          # and service state under /run and /var/run.
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            capabilities:
+              drop:
+                - ALL
+              # Minimum needed for the entrypoint to chown /opt/data and drop
+              # to HERMES_UID:HERMES_GID.
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
+                - SETGID
+                - SETUID
+          resources:
+            requests:
+              cpu: 500m
+              memory: 2Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+          volumeMounts:
+            - name: data
+              mountPath: /opt/data
+            # Single-file mount via subPath: /etc/hermes also contains the
+            # image's chromium-executable-path and provenance files, which a
+            # directory mount would shadow.
+            - name: config
+              mountPath: /etc/hermes/config.yaml
+              subPath: config.yaml
+              readOnly: true
+            - name: dshm
+              mountPath: /dev/shm
+            - name: tmp
+              mountPath: /tmp
+          # All three probes hit /health on the API listener. A TCP probe
+          # would stay green while s6 kept PID 1 alive with a dead gateway.
+          startupProbe:
+            httpGet:
+              path: /health
+              port: api
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: api
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: api
+            periodSeconds: 30
+            failureThreshold: 3
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: hermes-agent-data
+        - name: config
+          configMap:
+            name: hermes-agent-config
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi

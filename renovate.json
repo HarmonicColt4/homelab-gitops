@@ -279,6 +279,17 @@
         "opencloudeu/web-extensions"
       ],
       "enabled": false
+    },
+    {
+      "description": "Hindsight chart upgrades run database migrations on shared-db; review by hand and wait for the release to settle",
+      "matchPackageNames": [
+        "ghcr.io/vectorize-io/charts/hindsight"
+      ],
+      "automerge": false,
+      "minimumReleaseAge": "7 days",
+      "assignees": [
+        "gpenda"
+      ]
     }
   ],
   "major": {

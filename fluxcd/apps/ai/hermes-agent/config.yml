@@ -1,0 +1,24 @@
+---
+# Managed config pinned for every profile. Only cluster-global settings live
+# here. Per-profile model/provider, MCP servers, memory, plugins, hooks and
+# browser settings stay on the PVC under /opt/data so each profile keeps the
+# configuration it had on the workstation.
+terminal:
+  backend: local
+
+webapp:
+  enabled: true
+  host: 0.0.0.0
+  port: 9120
+  public_url: https://hermes.teamg.app
+
+dashboard:
+  trusted_proxies:
+    - 10.244.0.0/16
+  oauth:
+    provider: self-hosted
+    self_hosted:
+      issuer: https://id.teamg.app
+
+database:
+  journal_mode: wal

@@ -1,0 +1,21 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hermes-agent
+spec:
+  type: ClusterIP
+  selector:
+    app: hermes-agent
+  ports:
+    # The gateway OpenAI-compatible API and /health endpoint, used by
+    # in-cluster clients only.
+    - name: api
+      port: 8642
+      targetPort: api
+      protocol: TCP
+    # The gateway Webapp, published through Traefik.
+    - name: webapp
+      port: 9120
+      targetPort: webapp
+      protocol: TCP

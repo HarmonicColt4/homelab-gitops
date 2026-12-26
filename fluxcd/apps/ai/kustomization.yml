@@ -4,6 +4,7 @@ kind: Kustomization
 
 resources:
   - namespace.yml
+  - hermes-agent
   - hindsight
   - mcp/actual-mcp
   - mcp/garage

@@ -19,54 +19,6 @@ spec:
       interval: 1h
   driftDetection:
     mode: enabled
-  values:
-    persistence:
-      defaultDataLocality: best-effort
-      defaultClassReplicaCount: 2
-      recurringJobSelector:
-        enable: true
-        jobList:
-          - '{ "name": "default", "isGroup": true }'
-      reclaimPolicy: "Retain"
-    defaultSettings:
-      createDefaultDiskLabeledNodes: true
-      defaultReplicaCount: "2"
-      concurrentAutomaticEngineUpgradePerNodeLimit: "3"
-      removeSnapshotsDuringFilesystemTrim: true
-      replicaAutoBalance: best-effort
-      nodeDrainPolicy: allow-if-replica-is-stopped
-      taintToleration: node-role.kubernetes.io/control-plane:NoSchedule
-    csi:
-      attacherReplicaCount: 1
-      provisionerReplicaCount: 1
-      resizerReplicaCount: 1
-      snapshotterReplicaCount: 1
-    longhornUI:
-      replicas: 1
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
-    defaultBackupStore:
-      backupTarget: s3://longhorn@garage/
-      backupTargetCredentialSecret: garage
-    longhornManager:
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
-    longhornDriver:
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
-    longhornGlobalManager:
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
-    global:
-      tolerations:
-        - key: node-role.kubernetes.io/control-plane
-          operator: Exists
-          effect: NoSchedule
+  valuesFrom:
+    - kind: ConfigMap
+      name: longhorn-values

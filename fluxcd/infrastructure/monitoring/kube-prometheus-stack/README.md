@@ -50,8 +50,9 @@ Get-NetFirewallRule -DisplayName windows_exporter |
   Set-NetFirewallAddressFilter -RemoteAddress '10.25.25.0/24'
 ```
 
-Leave the allow-list at the whole node subnet: Prometheus may be rescheduled
-to either `nuc` (`.190`) or `hedy` (`.191`).
+Leave the allow-list at the whole node subnet: Prometheus runs on `nuc`
+(`10.25.25.190`), and the subnet keeps the firewall rule valid if a node is
+replaced.
 
 ## Prometheus and Grafana
 

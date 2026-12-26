@@ -1,15 +1,15 @@
 # Talos Cluster Information
 
-One control plane node (also schedulable as a worker) and one worker node:
+One control-plane node, also schedulable as a worker:
 
 - `nuc` — control plane and worker (`10.25.25.190`)
   - NVMe `u-longhorn` Longhorn disk at `/var/mnt/longhorn`
   - 1 TB SATA `u-longhorn-sata` Longhorn disk at `/var/mnt/longhorn-sata`
-- `hedy` — worker (`10.25.25.191`)
 
 The previous arm64 control plane (`rpi5`) was migrated out of etcd, Kubernetes
-and Longhorn and is powered off as a cold spare. Its old patch and extension
-files are in git history.
+and Longhorn and is powered off as a cold spare. The `hedy` worker was
+decommissioned and removed from Talos, Kubernetes and Longhorn in December
+2026. Both nodes' old patch and extension files are in git history.
 
 **Endpoint**: `k8s.essome.internal` (Talos VIP `10.25.25.99`, active on `nuc`)
 **Cluster Name**: `teamg`
@@ -31,8 +31,7 @@ which adds `i915.enable_guc=2` via `customization.extraKernelArgs` so GuC/HuC
 load on Tiger Lake for Jellyfin low-power QSV encoding. The parameter is baked
 into the UKI kernel command line; `KernelModuleConfig` is too late because the
 `i915` extension module is already loaded by the time the config controller
-runs. `hedy` still uses the prior `7cb7436598099f6f08817f9364204e32993a687c5adad12f14b00b1532dfa29c`
-schematic.
+runs.
 
 ## Config
 
@@ -79,26 +78,13 @@ talosctl machineconfig patch configs/controlplane.yaml \
 - Longhorn default disk configuration for both paths
 - deletion of the `node.kubernetes.io/exclude-from-external-load-balancers` label
 - deletion of the `node-role.kubernetes.io/control-plane:NoSchedule` taint, so
-  `nuc` is schedulable as a worker (two-node cluster)
+  `nuc` is schedulable as a worker (single-node cluster)
 - Image Factory `extraKernelArgs: [i915.enable_guc=2]`, baked into the UKI
   kernel command line so GuC/HuC load on Tiger Lake and Jellyfin can use
   low-power QSV encoding (requires booting/upgrading to the installer image)
 
 > `nuc` is the only control-plane/etcd member. Rebooting it takes the control
 > plane and etcd quorum down until it returns. Keep etcd snapshots current.
-
-## Worker (`hedy`)
-
-The worker patch set is [`patches/common/metrics.yml`](patches/common/metrics.yml), then
-[`patches/hedy.yml`](patches/hedy.yml). It does **not** include `cilium.yml`
-(control-plane-only).
-
-```sh
-talosctl machineconfig patch configs/worker.yaml \
-  --patch @patches/common/metrics.yml \
-  --patch @patches/hedy.yml \
-  --output configs/hedy.yml
-```
 
 ## Apply Configs
 
@@ -135,12 +121,10 @@ talosctl upgrade-k8s --to <version>
 
 ## Node migrations
 
-- `hedy` was migrated from control plane to worker before the cluster moved to
-  a single control-plane topology.
 - The Raspberry Pi 5 node was replaced by `nuc` as the control plane in December
-  2026; `nuc` is control plane + worker and `hedy` remains a worker. Longhorn
-  volumes were migrated from the Raspberry Pi 5 node to `nuc` and now have two
-  replicas across `nuc` and `hedy`.
+  2026.
+- The `hedy` worker was decommissioned in December 2026. `nuc` is now the single
+  control-plane and worker node, and Longhorn uses one replica per volume.
 
 ## Cilium (kube-proxy replacement)
 

@@ -35,8 +35,6 @@ persistence:
         main: {}
       microservices:
         microservices: {}
-  # Machine-learning models (~1 GiB downloaded); the global 1Gi pvcSize default
-  # leaves no room, so size it explicitly.
   mlmodels:
     size: 5Gi
 global:
@@ -65,6 +63,10 @@ dependencies:
         credentials: garage
         destinationPath: s3://immich
         method: object_store
+      cluster:
+        instances: 1
+        singleNode: true
+        enablePDB: false
 immich:
   mlImageType: mlOpenvinoImage
 workload:
@@ -102,7 +104,7 @@ sops:
         -----END AGE ENCRYPTED FILE-----
       recipient: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
   encrypted_regex: ^(password)$
-  lastmodified: "2026-11-26T17:29:41Z"
-  mac: ENC[AES256_GCM,data:lQt0Xv6yVb2HMlKoyGI6/vqpiR+67G6Sp5Z0laI1bRqJl2bROcxgNP+C2NM5bGTgGX0GBC4F05eVO24uu5mURUIxfVk5KnPl2+e4im5gnol79cPstZFqAkfUC8XNNrQiiObpP/qY0yQhpM0u5LS46lq26hpOzqSaTFJD6D19D8M=,iv:iYJEmJbR+C/uIG0+Fz8TBf/0h4zzLArD9XN55D7528w=,tag:Els1DgDjwIQCI5XEuGZ3jg==,type:str]
+  lastmodified: "2026-12-26T09:16:13Z"
+  mac: ENC[AES256_GCM,data:fBTjFPWzhCJViH6kjk8VKGdfHToNiXvxyxcaWyc5RNRVs+HStuxvyaYh+jDOn+1OuEMDTU6pJ1bZnC4d5BCCf8Ulx83ZLBhmd5dyqa7KV/p2oh6NLaWkCb7tpPfvq/HnaDgsVsl6rXLz/fYgwJs5EHlYRIysl19EksrqnNHHS6k=,iv:e0bpV2PD1ufJEozLGP6o5gvuJvrx2lKIplygAb7g8X0=,tag:Sf6PX46YhaoSYDkitoKYZg==,type:str]
   mac_only_encrypted: true
   version: 3.13.3

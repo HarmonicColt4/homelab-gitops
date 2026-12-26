@@ -14,7 +14,7 @@ Two CNPG clusters serve the whole cluster. The operator is the upstream
 | Manifests  | `fluxcd/apps/truecharts/postgres/`                                     |
 | Operator   | `fluxcd/infrastructure/controllers/cnpg/` (`cloudnative-pg` 0.29.2)    |
 | Storage    | `longhorn`, 2Gi data + 1Gi WAL per instance, `resizeInUseVolumes` on   |
-| HA         | 2 instances, `podAntiAffinityType: required` (one per worker)          |
+| HA         | 1 instance on single-node `nuc`, `enablePDB: false` (backups are recovery) |
 | Backups    | Garage `s3://shared-db`, 30d retention, daily 00:00 + continuous WAL   |
 
 ## Layout

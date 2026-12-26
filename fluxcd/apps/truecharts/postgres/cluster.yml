@@ -11,21 +11,21 @@ metadata:
   name: shared-db
   namespace: postgres
 spec:
-  instances: 2
+  instances: 1
   imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie@sha256:1abcfd1cac6d53cda5185706819aab36d66a4ed88e99fc2ae44ab0826aa99f00
 
   # Needed for the pg_dump/pg_restore migration and for manual recovery.
   enableSuperuserAccess: true
-  enablePDB: true
+  # Single-node cluster: a 1-instance PDB would block draining nuc.
+  enablePDB: false
   primaryUpdateStrategy: unsupervised
 
   primaryUpdateMethod: switchover
   smartShutdownTimeout: 0
   switchoverDelay: 60
 
-  # One instance per available node. `required` pod anti-affinity is deliberate:
-  # the per-app clusters used `preferred`, which silently put both replicas on hedy.
-  # beast is hard-excluded.
+  # Keep `required` anti-affinity so a future second node runs each instance on a
+  # different node. beast is hard-excluded.
   affinity:
     podAntiAffinityType: required
     tolerations:

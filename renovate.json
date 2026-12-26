@@ -16,7 +16,7 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Track the Talos Linux version in the Image Factory installer image (e.g. talos/clusters/home/patches/hedy.yml)",
+      "description": "Track the Talos Linux version in the Image Factory installer image (e.g. talos/clusters/home/patches/nuc.yml)",
       "managerFilePatterns": ["/talos/clusters/.*/patches/.*\\.yml$/"],
       "matchStrings": [
         "image: factory\\.talos\\.dev/metal-installer/[^:]+:(?<currentValue>v?\\d+\\.\\d+\\.\\d+)"

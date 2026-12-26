@@ -1,0 +1,68 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: hindsight
+  namespace: flux-system
+spec:
+  timeout: 10m
+  interval: 1h
+  url: oci://ghcr.io/vectorize-io/charts/hindsight
+  ref:
+    tag: "1.3.3"
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: hindsight
+  namespace: flux-system
+spec:
+  timeout: 10m
+  interval: 1h
+  releaseName: hindsight
+  targetNamespace: ai
+  maxHistory: 3
+  driftDetection:
+    mode: enabled
+  chartRef:
+    kind: OCIRepository
+    name: hindsight
+  upgrade:
+    strategy:
+      name: RemediateOnFailure
+    remediation:
+      retries: 1
+      strategy: rollback
+  values:
+    # Secret in ai namespace: postgres-password + HINDSIGHT_API_LLM_API_KEY.
+    existingSecret: hindsight-secret
+    api:
+      image:
+        repository: ghcr.io/vectorize-io/hindsight-api
+      automountServiceAccountToken: false
+      env:
+        HINDSIGHT_API_LLM_PROVIDER: opencode-go
+        HINDSIGHT_API_LLM_MODEL: deepseek-v4.1-flash
+        HINDSIGHT_API_WORKER_ID: hindsight
+      startupProbe:
+        httpGet:
+          path: /health/live
+          port: 8888
+        periodSeconds: 10
+        failureThreshold: 60
+    controlPlane:
+      image:
+        repository: ghcr.io/vectorize-io/hindsight-control-plane
+    worker:
+      enabled: false
+      image:
+        repository: ghcr.io/vectorize-io/hindsight-api
+    postgresql:
+      enabled: false
+      external:
+        host: shared-db-rw.postgres.svc.cluster.local
+        port: 5432
+        database: hindsight
+        username: hindsight
+        existingSecret: hindsight-secret
+        existingSecretPasswordKey: postgres-password

@@ -1,5 +1,11 @@
 ---
 creation_rules:
+  # Hindsight - chart existingSecret (shared-db password and OpenCode Go key)
+  - path_regex: ^fluxcd/apps/ai/hindsight/secrets/.*\.enc\.yml$
+    encrypted_regex: ^(data|stringData)$
+    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
+    mac_only_encrypted: true
+
   # TrueCharts apps - vaultwarden values hold the admin token hash, the push
   # installation key and the OIDC client secret, none of which the generic
   # truecharts rule matches. Unanchored on purpose: it also covers

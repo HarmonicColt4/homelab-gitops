@@ -1,0 +1,12 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ai
+  labels:
+    # Hindsight chart pods run as non-root (UID 1000) with all capabilities
+    # dropped. Keep baseline enforcement for future Hermes/MCP workloads while
+    # still auditing against restricted.
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

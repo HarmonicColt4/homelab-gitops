@@ -49,10 +49,11 @@ over SSH with `midclt` (for example `ssh ts 'midclt call app.query'`).
 
 ### System
 
-- TrueNAS SCALE **25.10.9** on Debian 12, kernel `6.12.105-production+truenas`,
+- TrueNAS SCALE **25.10.10** on Debian 12, kernel `6.12.122-production+truenas`,
   hostname `truenas`, timezone `Pacific/Auckland`.
 - Boot environments on `boot-pool/ROOT`: `25.04.2.6`, `25.10.1`, `25.10.6`,
-  `25.10.7` (active). Keep the last 2–3 for rollback.
+  `25.10.7`, `25.10.8`, `25.10.9`, `25.10.10` (active). Keep the last 2–3 for
+  rollback.
 - Services enabled: SMB (`cifs`), NFS, SSH. Disabled: FTP, iSCSI, SNMP, UPS,
   NVMe-oF.
 - Local identity: `gpenda` uid/gid `3000` (FULL_ADMIN), `public` gid `3001`.
@@ -68,9 +69,9 @@ Six TrueNAS Apps are installed, all running. Versions are
 | ------------------ | ------- | ------------------------ | -------------------------------------------- | ----------------------------------------------- | ------- |
 | `garage`           | RUNNING | 1.3.1 (v2.6.0)           | 30187 RPC, 30188 S3, 30189 S3-web, 30190 Web UI/admin | `garage.teamg.app` → 30190              | 568:568 |
 | `qbittorrent`      | RUNNING | 1.4.25 (5.3.1)           | 30024 web, 51413 TCP/UDP (BitTorrent)        | `qbit.teamg.app` → 30024                        | 568:568 |
-| `sabnzbd`          | RUNNING | 1.3.27 (5.2.0)           | 30055 web                                    | `sabnzbd.teamg.app` → 30055                     | 568:568 |
-| `gitea`            | RUNNING | 1.6.64 (28.4.0-rootless) | 30008 web, 30009 SSH                         | `git.teamg.app` → 30008; Git origin over 30009  | 1000:1000 |
-| `gitea-act-runner` | RUNNING | 1.2.26 (6.2.0)           | none (outbound only)                         | —                                               | 568:568 |
+| `sabnzbd`          | RUNNING | 1.3.28 (5.2.0)           | 30055 web                                    | `sabnzbd.teamg.app` → 30055                     | 568:568 |
+| `gitea`            | RUNNING | 1.6.66 (28.5.0-rootless) | 30008 web, 30009 SSH                         | `git.teamg.app` → 30008; Git origin over 30009  | 1000:1000 |
+| `gitea-act-runner` | RUNNING | 1.2.27 (6.2.1)           | none (outbound only)                         | —                                               | 568:568 |
 | `netbootxyz`       | RUNNING | 1.3.20 (0.7.6-nbxyz29)   | 31010 HTTP, 31011 assets, host network       | —                                               | 568:568 |
 
 App-specific notes:
@@ -115,19 +116,19 @@ App-specific notes:
 
 | Pool        | Size  | Allocated | Free  | Health |
 | ----------- | ----- | --------- | ----- | ------ |
-| `media`     | 50.9T | 20.9T     | 30.0T | ONLINE |
-| `backups`   | 16.4T | 5.19T     | 11.2T | ONLINE |
-| `fast`      | 472G  | 154G      | 318G  | ONLINE |
-| `boot-pool` | 118G  | 15.2G     | 103G  | ONLINE |
+| `media`     | 50.9T | 20.4T     | 30.5T | ONLINE |
+| `backups`   | 16.4T | 5.23T     | 11.1T | ONLINE |
+| `fast`      | 472G  | 150G      | 322G  | ONLINE |
+| `boot-pool` | 118G  | 25.3G     | 92.7G | ONLINE |
 
 Notable datasets:
 
-- `media/` — `books`, `movies`, `shows`, `anime`, `downloads`, `games`,
-  `archive` (incl. `football`), `immich`, `longhorn/production`, `opencloud`,
-  `apps/garage`.
+- `media/` — `books`, `movies`, `shows`, `anime`, `music` (`lossless`,
+  `lossy`), `downloads`, `games`, `nextcloud`, `archive` (incl. `football`),
+  `immich`, `longhorn` (incl. `production`), `opencloud`, `apps/garage`.
 - `fast/app-volumes/` — app config/cache for `garage`, `gitea`, `nextcloud`,
-  `qbittorent`, and the legacy Jellyfin rollback dataset; Docker images and
-  `ix-apps` app mounts also live on this pool.
+  `qbittorent`, `sabnzbd`, and the legacy Jellyfin rollback dataset; Docker
+  images and `ix-apps` app mounts also live on this pool.
 - `backups/important/` — `fast`, `media` (incl. `immich`, `longhorn`,
   `opencloud`), `talos`; plus `backups/nextcloud`.
 
@@ -185,6 +186,10 @@ Replication tasks (all enabled, PUSH):
   run `30 2 * * 1-5` with per-host overlays and are the only update path; both
   are currently **suspended** (`suspend: true` in the base manifest). The
   encrypted env has a commented `EXCLUDE_APPS` example.
+- Before updating a TrueNAS host, power off its VMs first. On `tse`
+  (`truenas.elessa.internal`, Laval) a running guest (e.g. `win11`) blocks
+  shutdown and can leave the host hung at `reboot: machine restart`; recover
+  with the PiKVM ATX power cycle (`ssh pikvm`).
 
 ### GitOps boundary
 

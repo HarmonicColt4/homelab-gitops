@@ -5,3 +5,11 @@ kind: Kustomization
 resources:
   - helmrelease.yml
   - secrets/secret.enc.yml
+
+configMapGenerator:
+  - name: hindsight-values
+    namespace: flux-system
+    options:
+      disableNameSuffixHash: true
+    files:
+      - values.yaml=values.yml

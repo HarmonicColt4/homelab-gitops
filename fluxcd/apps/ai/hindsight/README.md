@@ -7,6 +7,7 @@ providing the memory backend for Hermes Agent and its profiles.
 | ---------- | --------------------------------------------------------------------- |
 | Manifests  | `fluxcd/apps/ai/hindsight/`                                           |
 | Chart      | `oci://ghcr.io/vectorize-io/charts/hindsight` `1.3.3`                 |
+| Values     | `values.yml` (ConfigMap `hindsight-values`)                           |
 | Release    | `HelmRelease/hindsight` in `flux-system`, target namespace `ai`       |
 | Workloads  | `Deployment/hindsight-api` (`8888`), `Deployment/hindsight-control-plane` (`3000`) |
 | Database   | `shared-db-rw.postgres.svc.cluster.local:5432/hindsight`, role `hindsight` (`shared-db` CNPG) |

@@ -1,0 +1,34 @@
+---
+# Hindsight chart values (official chart: oci://ghcr.io/vectorize-io/charts/hindsight)
+# Secret `hindsight-secret` in ai provides postgres-password + HINDSIGHT_API_LLM_API_KEY.
+existingSecret: hindsight-secret
+api:
+  image:
+    repository: ghcr.io/vectorize-io/hindsight-api
+  automountServiceAccountToken: false
+  env:
+    HINDSIGHT_API_LLM_PROVIDER: opencode-go
+    HINDSIGHT_API_LLM_MODEL: deepseek-v4.1-flash
+    HINDSIGHT_API_WORKER_ID: hindsight
+  startupProbe:
+    httpGet:
+      path: /health/live
+      port: 8888
+    periodSeconds: 10
+    failureThreshold: 60
+controlPlane:
+  image:
+    repository: ghcr.io/vectorize-io/hindsight-control-plane
+worker:
+  enabled: false
+  image:
+    repository: ghcr.io/vectorize-io/hindsight-api
+postgresql:
+  enabled: false
+  external:
+    host: shared-db-rw.postgres.svc.cluster.local
+    port: 5432
+    database: hindsight
+    username: hindsight
+    existingSecret: hindsight-secret
+    existingSecretPasswordKey: postgres-password

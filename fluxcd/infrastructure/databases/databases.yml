@@ -82,3 +82,22 @@ spec:
   localeCType: C
   localeCollate: C
   databaseReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: shared-db-hindsight
+  namespace: postgres
+spec:
+  cluster:
+    name: shared-db
+  name: hindsight
+  owner: hindsight
+  encoding: UTF8
+  localeCType: C
+  localeCollate: C
+  databaseReclaimPolicy: retain
+  extensions:
+    - name: vector
+    - name: pg_trgm
+    - name: btree_gin

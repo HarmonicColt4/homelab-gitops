@@ -72,3 +72,17 @@ spec:
   databaseRoleReclaimPolicy: retain
   passwordSecret:
     name: shared-db-bookorbit
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: shared-db-hindsight
+  namespace: postgres
+spec:
+  cluster:
+    name: shared-db
+  name: hindsight
+  login: true
+  databaseRoleReclaimPolicy: retain
+  passwordSecret:
+    name: shared-db-hindsight

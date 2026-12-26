@@ -5,3 +5,11 @@ kind: Kustomization
 resources:
   - namespace.yml
   - hindsight
+  - mcp/actual-mcp
+  - mcp/garage
+  - mcp/gitea-mcp
+  - mcp/kubernetes-mcp
+  - mcp/linkedin-mcp
+  - mcp/mealie-mcp
+  - mcp/paperless-mcp
+  - mcp/wger-mcp

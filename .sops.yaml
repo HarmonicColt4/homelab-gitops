@@ -6,6 +6,48 @@ creation_rules:
     age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
     mac_only_encrypted: true
 
+  # AI MCP servers - one encrypted env file per server
+  - path_regex: ^fluxcd/apps/ai/mcp/actual-mcp/secrets/.*\.env$
+    encrypted_regex: (ACTUAL_PASSWORD|ACTUAL_BUDGET_PASSWORD|ACTUAL_BUDGET_SYNC_ID|BUDGET_1_SYNC_ID)
+    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
+    mac_only_encrypted: true
+
+  - path_regex: ^fluxcd/apps/ai/mcp/gitea-mcp/secrets/.*\.env$
+    encrypted_regex: GITEA_ACCESS_TOKEN
+    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
+    mac_only_encrypted: true
+
+  - path_regex: ^fluxcd/apps/ai/mcp/linkedin-mcp/secrets/.*\.env$
+    encrypted_regex: LINKEDIN_MCP_HTTP_TOKEN
+    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
+    mac_only_encrypted: true
+
+  - path_regex: ^fluxcd/apps/ai/mcp/mealie-mcp/secrets/.*\.env$
+    encrypted_regex: API_TOKEN
+    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
+    mac_only_encrypted: true
+
+  - path_regex: ^fluxcd/apps/ai/mcp/paperless-mcp/secrets/.*\.env$
+    encrypted_regex: PAPERLESS_TOKEN
+    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
+    mac_only_encrypted: true
+
+  - path_regex: ^fluxcd/apps/ai/mcp/wger-mcp/secrets/.*\.env$
+    encrypted_regex: ^(WGER_API_KEY|MCP_STATIC_TOKEN)$
+    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
+    mac_only_encrypted: true
+
+  - path_regex: ^fluxcd/apps/ai/mcp/garage/secrets/.*\.env$
+    encrypted_regex: GARAGE_ADMIN_TOKEN
+    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
+    mac_only_encrypted: true
+
+  # Garage MCP BasicAuth password hash; Traefik requires the key "users".
+  - path_regex: ^fluxcd/apps/ai/mcp/garage/secrets/basic-auth\.enc\.yml$
+    encrypted_regex: ^users$
+    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
+    mac_only_encrypted: true
+
   # TrueCharts apps - vaultwarden values hold the admin token hash, the push
   # installation key and the OIDC client secret, none of which the generic
   # truecharts rule matches. Unanchored on purpose: it also covers

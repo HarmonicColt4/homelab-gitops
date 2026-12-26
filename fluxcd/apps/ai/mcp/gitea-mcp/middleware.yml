@@ -1,0 +1,12 @@
+---
+# The Gitea MCP holds the full-access Gitea PAT and has no client auth of its
+# own. Only this OpenCode workstation may reach the public route. In-cluster
+# clients use http://gitea-mcp.ai.svc.cluster.local:8080/mcp directly.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: gitea-mcp-allowlist
+spec:
+  ipAllowList:
+    sourceRange:
+      - 10.13.25.172/32

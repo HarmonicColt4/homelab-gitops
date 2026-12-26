@@ -1,0 +1,13 @@
+---
+# The MCP has cluster-admin rights and no authentication of its own, so the
+# public ingress is restricted strictly to this OpenCode workstation. In-cluster
+# clients use the Service (http://kubernetes-mcp.ai.svc.cluster.local:8080/mcp),
+# which bypasses Traefik; no pod/LB CIDRs are allowed through the public route.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: kubernetes-mcp-allowlist
+spec:
+  ipAllowList:
+    sourceRange:
+      - 10.13.25.172/32

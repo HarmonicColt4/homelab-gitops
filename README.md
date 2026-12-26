@@ -229,7 +229,7 @@ NAS.
 
 | Group                                  | Contents                                                                         |
 | -------------------------------------- | -------------------------------------------------------------------------------- |
-| [`ai`](fluxcd/apps/ai)                 | Hindsight agent memory backend via the official Helm chart, backed by `shared-db`. |
+| [`ai`](fluxcd/apps/ai)                 | Hermes Agent (profiles, Webapp/OIDC, cron), its cluster-hosted MCP servers, and Hindsight memory backed by `shared-db`. |
 | `bookorbit`                            | BookOrbit ebook library at `books.teamg.app`; writable library on Longhorn.      |
 | `mealie`                               | Mealie recipe manager.                                                           |
 | `opencloud`                            | OpenCloud file management and collaboration, at `cloud.teamg.app`.               |
@@ -241,6 +241,7 @@ NAS.
 Operational guides live next to the workload manifests they describe:
 [`jellyfin`](fluxcd/apps/truecharts/jellyfin/README.md),
 [`bookorbit`](fluxcd/apps/bookorbit/README.md),
+[`hermes-agent`](fluxcd/apps/ai/hermes-agent/README.md),
 [`hindsight`](fluxcd/apps/ai/hindsight/README.md),
 [`opencloud`](fluxcd/apps/opencloud/README.md),
 [`paperless-ngx`](fluxcd/apps/truecharts/paperless-ngx/README.md),

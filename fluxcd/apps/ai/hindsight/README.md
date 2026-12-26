@@ -6,7 +6,7 @@ providing the memory backend for Hermes Agent and its profiles.
 | Item       | Value                                                                 |
 | ---------- | --------------------------------------------------------------------- |
 | Manifests  | `fluxcd/apps/ai/hindsight/`                                           |
-| Chart      | `oci://ghcr.io/vectorize-io/charts/hindsight` `1.3.3`                 |
+| Chart      | `oci://ghcr.io/vectorize-io/charts/hindsight` `1.4.1`                 |
 | Values     | `values.yml` (ConfigMap `hindsight-values`)                           |
 | Release    | `HelmRelease/hindsight` in `flux-system`, target namespace `ai`       |
 | Workloads  | `Deployment/hindsight-api` (`8888`), `Deployment/hindsight-control-plane` (`3000`) |
@@ -43,9 +43,20 @@ Deployment.
 
 ## Upgrades and verification
 
-The chart is pinned to `1.3.3` to match the migrated local Hindsight data
-(PostgreSQL 18.7, pgvector 0.8.7). Let Renovate/Flux upgrade the chart after
-checking upstream migration notes.
+The chart started on `1.3.3` during the initial data migration; Renovate
+auto-upgraded it to `1.4.1` before a manual upgrade freeze landed. The `1.4.1`
+rollout was verified against the migrated database: `/health` and `/health/live`
+report `1.4.1`, alembic migrations completed cleanly, all six banks and
+`memory_units` counts remain intact (`hermes-marketplace-seller` 2296,
+`hermes-job-hunt` 230, `hermes-default` 612, `hermes-document-handler` 194,
+`hermes-shared` 27, `hermes-gym-trainer` 0), and the API logs no errors.
+
+Renovate has a package rule for
+`ghcr.io/vectorize-io/charts/hindsight` that disables automerge and enforces a
+7-day minimum release age; chart upgrades still need manual review after the
+Hermes profiles are validated. The chart values live in `values.yml` and are
+loaded through `valuesFrom` from the `hindsight-values` ConfigMap in
+`flux-system`.
 
 ```sh
 flux get ks apps

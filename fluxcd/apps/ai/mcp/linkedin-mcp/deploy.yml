@@ -114,8 +114,8 @@ spec:
           env:
             # FastMCP answers 421 to any Host it was not told to serve, which is
             # what stops a random website from driving this server through a
-            # visitor's browser. Traefik forwards the public name and in-cluster
-            # clients use the Service name, so both are listed.
+            # visitor's browser. The server is cluster-internal only, so only the
+            # Service names are listed (there is no public Traefik route).
             - name: FASTMCP_HTTP_ALLOWED_HOSTS
               value: '["linkedin-mcp.ai.svc.cluster.local","linkedin-mcp.ai.svc.cluster.local:8080","linkedin-mcp.ai.svc","linkedin-mcp"]'
             # A cold-start Chromium plus multi-page reads exceed the 180s

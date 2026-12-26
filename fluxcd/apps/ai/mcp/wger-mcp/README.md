@@ -34,13 +34,15 @@ sops -d fluxcd/apps/ai/mcp/wger-mcp/secrets/enc.env \
 
 ## Hermes
 
-Already wired in `fluxcd/apps/ai/hermes-agent/config.yml` as
-`mcp_servers.wger` (`http://wger-mcp.ai.svc.cluster.local:8765/mcp`). The bearer
-is held in the gateway's SOPS secret as `WGER_MCP_TOKEN` and expanded from the
-process environment, so no credential is stored in Git. Every call acts as the
+Already wired in the cluster profile `gym-trainer/config.yaml` as
+`mcp_servers.wger` (`http://wger-mcp.ai.svc.cluster.local:8765/mcp`). The
+bearer is held in the gateway's SOPS secret as `WGER_MCP_TOKEN`, and the
+multiplexed v1.1.1 profile secret scope reads it from
+`/opt/data/profiles/gym-trainer/.env` on the Hermes PVC. Every call acts as the
 single wger.de account behind `WGER_API_KEY`. If the token or key is rotated,
-update **both** `fluxcd/apps/ai/mcp/wger-mcp/secrets/enc.env` and
-`fluxcd/apps/ai/hermes-agent/secrets/enc.env` — they must stay in sync.
+update `fluxcd/apps/ai/mcp/wger-mcp/secrets/enc.env`,
+`fluxcd/apps/ai/hermes-agent/secrets/enc.env`, and the `gym-trainer` profile
+`.env` — they must stay in sync.
 
 ## Notes
 

@@ -1,8 +1,9 @@
 # LinkedIn MCP Server
 
 [`stickerdaniel/linkedin-mcp-server`](https://github.com/stickerdaniel/linkedin-mcp-server)
-runs as a plain `Deployment` in the shared `ai` namespace and is served at
-<https://linkedin-mcp.teamg.app/mcp> over Streamable HTTP.
+runs as a plain `Deployment` in the shared `ai` namespace. It is cluster-internal
+only and serves Streamable HTTP at
+`http://linkedin-mcp.ai.svc.cluster.local:8080/mcp`; there is no IngressRoute.
 
 | Item      | Value                                                         |
 | --------- | ------------------------------------------------------------- |
@@ -10,7 +11,7 @@ runs as a plain `Deployment` in the shared `ai` namespace and is served at
 | Workload  | `Deployment/linkedin-mcp`, 1 replica                          |
 | Image     | `stickerdaniel/linkedin-mcp-server:4.33.0` (Renovate-tracked) |
 | Service   | `ai/linkedin-mcp`, ClusterIP port `8080`                      |
-| Edge      | `linkedin-mcp` IngressRoute, Traefik `websecure`              |
+| Edge      | None — cluster-internal only                                  |
 | Storage   | PVC `linkedin-mcp-session`, 5Gi `longhorn`, ReadWriteOnce     |
 | Session   | `/home/pwuser/.linkedin-mcp` on that PVC, created by hand     |
 | Secrets   | `LINKEDIN_MCP_HTTP_TOKEN` in SOPS-encrypted `secrets/enc.env` |
@@ -50,10 +51,10 @@ manifest:
   from the SOPS-encrypted `secrets/enc.env` through a `secretGenerator`, and
   every client must send `Authorization: Bearer <token>`.
 
-`FASTMCP_HTTP_ALLOWED_HOSTS` lists the public name and the in-cluster Service
-names. FastMCP answers `421` to any `Host` it was not told to serve; that check
-is what stops a website you merely visit from driving this server through your
-browser, so it must not be disabled — add names to the list instead.
+`FASTMCP_HTTP_ALLOWED_HOSTS` lists the in-cluster Service names. FastMCP
+answers `421` to any `Host` it was not told to serve; that check is what stops
+a website you merely visit from driving this server through your browser, so it
+must not be disabled — add names to the list instead.
 
 ## First-time sign-in
 
@@ -113,7 +114,7 @@ Point an MCP client at the Streamable HTTP endpoint:
   "mcpServers": {
     "linkedin": {
       "type": "streamable-http",
-      "url": "https://linkedin-mcp.teamg.app/mcp",
+      "url": "http://linkedin-mcp.ai.svc.cluster.local:8080/mcp",
       "headers": {
         "Authorization": "Bearer <token>"
       }
@@ -128,10 +129,10 @@ Read the token with:
 sops --decrypt fluxcd/apps/ai/mcp/linkedin-mcp/secrets/enc.env | grep LINKEDIN_MCP_HTTP_TOKEN
 ```
 
-In-cluster consumers should use
-`http://linkedin-mcp.ai.svc.cluster.local:8080/mcp` and skip the TLS
-hop. Both names are in `FASTMCP_HTTP_ALLOWED_HOSTS`. The token is required on
-every transport, in-cluster included.
+The Service is cluster-internal only; there is no public hostname. The token is
+required on every transport, in-cluster included. Hermes `job-hunt` reads it
+from its profile `.env` as `LINKEDIN_MCP_TOKEN` (and the Deployment also
+injects it from `hermes-agent-secret`).
 
 ## Security
 
@@ -144,16 +145,16 @@ inbox, send messages and send connection requests as you, so treat it as a
 credential: keep it out of client configs committed to Git and rotate it if it
 leaks.
 
-The route is published on the wildcard `*.teamg.app` certificate like the other
-apps. The token is the only control on the endpoint; if that is not enough, add
-a Traefik middleware to the IngressRoute — `IPAllowList` for LAN-only access —
-before widening exposure. Do not set
+The Service is deliberately not published through Traefik; only Hermes inside
+the cluster consumes it. Do not set
 `LINKEDIN_MCP_ALLOW_UNAUTHENTICATED_HTTP=true`: it disables the check that
-exists to stop exactly this exposure.
+exists to stop unauthenticated use.
 
 To rotate the token, replace the value in `secrets/enc.env` with
-`sops fluxcd/apps/ai/mcp/linkedin-mcp/secrets/enc.env`, commit, and update every
-client. The `secretGenerator` hash changes, so the Deployment rolls on its own.
+`sops fluxcd/apps/ai/mcp/linkedin-mcp/secrets/enc.env`, commit, update
+`LINKEDIN_MCP_TOKEN` in `fluxcd/apps/ai/hermes-agent/secrets/enc.env` and the
+`job-hunt` profile `.env` on the Hermes PVC, and restart Hermes. The
+`secretGenerator` hash changes, so the LinkedIn Deployment rolls on its own.
 
 Also note that LinkedIn's User Agreement prohibits automated access. Accounts
 using tools like this can be restricted. Use it sparingly.
@@ -194,7 +195,7 @@ form as a stopgap only.
 | `Configuration error: HTTP transport on 0.0.0.0 ... no client token is set` | `LINKEDIN_MCP_HTTP_TOKEN` is missing or empty. Check the `linkedin-mcp-secret` Secret and the `secretKeyRef` in `deploy.yml`.                                        |
 | `401 Unauthorized` from the MCP endpoint                                    | The client is not sending `Authorization: Bearer <token>`, or the token is stale. Re-read it from `secrets/enc.env`.                                                 |
 | `421 Misdirected Request`                                                   | The `Host` you used is not in `FASTMCP_HTTP_ALLOWED_HOSTS`. Add it rather than removing the check.                                                                   |
-| `503` from Traefik                                                          | `kubectl -n ai get ingressroute linkedin-mcp` and that the Service has endpoints.                                                                                    |
+| `503` or connection refused                                                  | `kubectl -n ai get svc endpoints linkedin-mcp` and the pod logs; there is no Traefik route.                                                                                |
 | Pod `Pending`                                                               | A node must be schedulable and the Longhorn volume attachable. `kubectl -n ai describe pod`.                                                                        |
 | `Installer temporary roots can be replaced by another account in /tmp`      | `/tmp` was replaced by an `emptyDir`. Remove that mount; the image's own 1777 `/tmp` is required.                                                                    |
 | `Browser installation failed` on a read-only root                           | `readOnlyRootFilesystem` is incompatible with this image. See the note in `deploy.yml`.                                                                              |

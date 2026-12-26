@@ -32,8 +32,11 @@
       },
       "garage": {
         "type": "remote",
-        "url": "http://127.0.0.1:18088/mcp",
-        "oauth": false
+        "url": "https://garage-mcp.teamg.app/mcp",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Basic {env:GARAGE_MCP_BASIC_AUTH}"
+        }
       },
       "infisical": {
         "type": "local",
@@ -52,8 +55,7 @@
       },
       "kubernetes": {
         "type": "remote",
-        "url": "http://127.0.0.1:18100/mcp",
-        "oauth": false
+        "url": "https://k8s-mcp.teamg.app/mcp"
       },
       "pocket-id": {
         "type": "remote",

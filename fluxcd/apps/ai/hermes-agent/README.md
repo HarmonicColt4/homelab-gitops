@@ -104,8 +104,11 @@ profile's PVC config now uses:
 
 - `browser.use_real_profile: false` and `browser.cdp_url: ""`
 - a persistent profile under
-  `/opt/data/browser-profile/chromium` (default) or
-  `/opt/data/profiles/<profile>/browser-profile/chromium`
+  `/opt/data/browser-profiles/chromium` (default) or
+  `/opt/data/profiles/<profile>/browser-profiles/chromium`. Do not use
+  `browser-profile/` (singular): that is Hermes' real-profile snapshot store,
+  and with `use_real_profile: false` Hermes deletes its contents on session
+  creation, wiping any Chromium profile stored there.
 - `chromium_args: [--no-sandbox, --disable-gpu, --disk-cache-size=268435456]`
 - `browser.allow_private_urls: false` (public web only; change per profile if
   LAN/internal browsing is needed)
@@ -126,9 +129,12 @@ For a one-time interactive sign-in, start the profile's Bot Desktop screen and
 bridge its private RFB Unix socket only over a temporary pod-local TCP listener
 and `kubectl port-forward` to the workstation; connect with `vncviewer` on
 loopback, complete the login, then stop both. Never expose the raw VNC port via
-a Service or Ingress. `financial-planner`'s ASB login is stored in the profile
-vault (`browser_vault`); `marketplace-seller` sign-ins (Facebook/Trade Me) are
-kept in its persistent Bot Desktop profile on the PVC.
+a Service or Ingress. Chromium flushes persistent cookies on its ~30-second
+write timer (or a graceful `Browser.close`), so after signing in leave the
+browser open for at least 30 seconds before stopping its screen or pod.
+`financial-planner`'s ASB login is stored in the profile vault
+(`browser_vault`); `marketplace-seller` sign-ins (Facebook/Trade Me) are kept
+in its persistent Bot Desktop profile on the PVC.
 
 ## Profiles and profile-scoped services
 

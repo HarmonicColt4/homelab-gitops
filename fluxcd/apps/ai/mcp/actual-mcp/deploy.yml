@@ -38,7 +38,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: actual-mcp
-          image: ghcr.io/agigante80/actual-mcp-server:0.47.1
+          image: ghcr.io/agigante80/actual-mcp-server:0.47.2
           imagePullPolicy: IfNotPresent
           # Upstream ENTRYPOINT is tini plus docker/entrypoint.sh, which starts
           # as root to align PUID/PGID and chown the volume directories. That

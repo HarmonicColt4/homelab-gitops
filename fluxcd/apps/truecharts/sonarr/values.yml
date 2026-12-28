@@ -20,6 +20,13 @@ workload:
                 expandObjectName: false
                 name: sonarr-api
                 key: API_KEY
+        exportarr:
+          env:
+            API_KEY:
+              secretKeyRef:
+                expandObjectName: false
+                name: sonarr-api
+                key: API_KEY
 metrics:
   main:
     enabled: true

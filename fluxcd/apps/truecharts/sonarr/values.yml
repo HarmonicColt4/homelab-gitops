@@ -22,11 +22,13 @@ workload:
                 key: API_KEY
         exportarr:
           env:
+            # API key comes from the Secret; do not read the stale config.xml.
             API_KEY:
               secretKeyRef:
                 expandObjectName: false
                 name: sonarr-api
                 key: API_KEY
+            CONFIG: ""
 metrics:
   main:
     enabled: true

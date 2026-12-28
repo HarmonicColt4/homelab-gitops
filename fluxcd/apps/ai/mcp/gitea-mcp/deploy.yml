@@ -31,7 +31,7 @@ spec:
       containers:
         - name: gitea-mcp
           # Renovate tracks this tag (kubernetes manager, deploy.yml).
-          image: docker.gitea.com/gitea-mcp-server:1.14.0
+          image: docker.gitea.com/gitea-mcp-server:1.15.0
           imagePullPolicy: IfNotPresent
           # The image has no ENTRYPOINT, only CMD ["/app/gitea-mcp"], so the
           # binary must be named explicitly when overriding the arguments.

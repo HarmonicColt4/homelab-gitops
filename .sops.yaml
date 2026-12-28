@@ -8,7 +8,7 @@ creation_rules:
 
   # AI MCP servers - one encrypted env file per server
   - path_regex: ^fluxcd/apps/ai/mcp/actual-mcp/secrets/.*\.env$
-    encrypted_regex: (ACTUAL_PASSWORD|ACTUAL_BUDGET_PASSWORD|ACTUAL_BUDGET_SYNC_ID|BUDGET_1_SYNC_ID)
+    encrypted_regex: (ACTUAL_PASSWORD|ACTUAL_BUDGET_PASSWORD|ACTUAL_BUDGET_SYNC_ID|BUDGET_1_SYNC_ID|MCP_SSE_AUTHORIZATION)
     age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
     mac_only_encrypted: true
 

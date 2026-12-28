@@ -28,7 +28,7 @@ workload:
                 expandObjectName: false
                 name: radarr-api
                 key: API_KEY
-            CONFIG: ""
+            CONFIG: null
 metrics:
   main:
     enabled: true

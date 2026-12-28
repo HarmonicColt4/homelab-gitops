@@ -32,7 +32,7 @@ yamllint .
 - `.roo/` and `.roomodes` are gitignored, so files under `.roo/rules-*/` are local-only and never committed.
 - Plaintext secrets are never committed. Under `**/secrets/`, only `*.enc.yml`, `*enc.env` and `kustomization.yml` are un-ignored. Encrypted files are consumed by `secretGenerator`/`secretRef`; Flux decrypts with the `sops-age` secret.
 - Root `.sops.yaml` is the only SOPS config and uses path-specific `creation_rules`. A new secret path fails with `no matching creation rules` until a rule is added.
-- Talos secrets are covered by the same root `.sops.yaml` (`path_regex: ^talos/clusters/home/secrets\.yml$`). `sops` matches the path relative to the config file, so it works from the repo root or from `talos/clusters/home`.
+- Talos secrets are covered by the same root `.sops.yaml` (`path_regex: ^talos/clusters/home/secrets(\.enc)?\.yml$`). `sops` matches the path relative to the config file, so it works from the repo root or from `talos/clusters/home`.
 - `configMapGenerator`/`secretGenerator` remap the filename the container expects (`config.yaml=config.yml`, `values.yaml=global-values.yml`) because containers expect `.yaml` while the repo mandates `.yml`.
 - HelmReleases live in `flux-system`; workloads live in the app namespace. TrueCharts releases use `valuesFrom` → `global-values` (generated in `fluxcd/apps/truecharts/kustomization.yml`) and `<app>-values`.
 - Flux dependency chain: `infra-controllers` → `infra-configs` → `infra-databases` → `apps`/`truecharts-apps`; `infra-configs` → `infra-iam`; `infra-monitoring` depends on `infra-controllers`. A preview Kustomization for an app should `dependsOn: infra-databases`.

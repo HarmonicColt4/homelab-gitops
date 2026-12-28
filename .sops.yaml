@@ -216,7 +216,7 @@ creation_rules:
 
   # Talos - encrypt the whole machine secrets file (no encrypted_regex: every
   # value in it is sensitive). Merged from talos/clusters/home/.sops.yaml.
-  - path_regex: ^talos/clusters/home/secrets\.yml$
+  - path_regex: ^talos/clusters/home/secrets(\.enc)?\.yml$
     age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
 
 stores:

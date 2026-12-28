@@ -5,3 +5,11 @@ repos:
     hooks:
       - id: yamllint
         args: [-c, .yamllint.yml]
+  - repo: local
+    hooks:
+      - id: check-sops-secrets
+        name: Check SOPS secrets are encrypted
+        entry: python3 scripts/check-sops-secrets.py
+        language: system
+        pass_filenames: false
+        always_run: true

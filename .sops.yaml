@@ -64,6 +64,10 @@ creation_rules:
     encrypted_regex: (token|password|installation|SSO)
     age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
 
+  # TrueCharts shared CNPG backup credentials (Garage S3). Encrypt the whole file.
+  - path_regex: ^fluxcd/apps/truecharts/cnpg-values\.enc\.yml$
+    age: age14g7x5d8jach0wpvjvc29dceu26zgr88wflnjg0qj43r0gf977ffq55dhya
+
   # TrueCharts apps - credentials for databases on the shared PostgreSQL cluster
   # (must precede the paperless-ngx and generic truecharts rules)
   - path_regex: ^fluxcd/apps/truecharts/(seerr|vaultwarden|paperless-ngx|home-assistant)/secrets/.*-db\.enc\.yml$

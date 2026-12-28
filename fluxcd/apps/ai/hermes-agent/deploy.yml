@@ -44,7 +44,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: hermes-agent
-          image: nousresearch/hermes-agent:v1.1.1-desktop
+          image: nousresearch/hermes-agent:v1.1.2-desktop
           imagePullPolicy: IfNotPresent
           # Never override the entrypoint: it runs s6-overlay, which performs
           # the /opt/data chown and supervises the gateway. These args are

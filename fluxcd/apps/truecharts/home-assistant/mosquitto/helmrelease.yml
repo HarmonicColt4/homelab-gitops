@@ -29,3 +29,8 @@ spec:
   valuesFrom:
     - kind: ConfigMap
       name: global-values
+  values:
+    workload:
+      main:
+        # Scaled to 0 while Home Assistant is unused.
+        replicas: 0

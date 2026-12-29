@@ -7,6 +7,8 @@ dependencies:
     enabled: false
 workload:
   main:
+    # Scaled to 0 while unused; manifests and data are kept for re-enabling.
+    replicas: 0
     podSpec:
       annotations:
         k8s.v1.cni.cncf.io/networks: macvlan-conf-iot, macvlan-conf-home

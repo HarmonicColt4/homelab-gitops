@@ -1,6 +1,8 @@
 ---
 workload:
   main:
+    # Scaled to 0 while Home Assistant is unused.
+    replicas: 0
     podSpec:
       containers:
         main:

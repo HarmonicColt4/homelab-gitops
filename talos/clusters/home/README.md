@@ -72,10 +72,9 @@ talosctl machineconfig patch configs/controlplane.yaml \
 - `net0` link alias for the `enp88s0` MAC, VLAN 25 on `net0.25`, DHCP and VIP
   `10.25.25.99` on `net0.25`
 - a static `/etc/hosts` entry for `k8s.essome.internal`
-- the Image Factory installer, EPHEMERAL on the NVMe and both Longhorn disks:
-  NVMe `u-longhorn` (`/var/mnt/longhorn`) and SATA `u-longhorn-sata`
-  (`/var/mnt/longhorn-sata`)
-- Longhorn default disk configuration for both paths
+- the Image Factory installer, EPHEMERAL on the NVMe and the Longhorn disk
+  `u-longhorn` (`/var/mnt/longhorn`)
+- Longhorn default disk configuration for `/var/mnt/longhorn`
 - deletion of the `node.kubernetes.io/exclude-from-external-load-balancers` label
 - deletion of the `node-role.kubernetes.io/control-plane:NoSchedule` taint, so
   `nuc` is schedulable as a worker (single-node cluster)

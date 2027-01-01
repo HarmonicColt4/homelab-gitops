@@ -51,20 +51,21 @@ provisioning:
   grow: false
 ---
 apiVersion: v1alpha1
+kind: KubeClusterConfig
+clusterName: teamg
+endpoint: https://k8s.essome.internal:6443
+---
+apiVersion: v1alpha1
+kind: KubeServiceAccountConfig
+issuer:
+  issuerURL: https://k8s.essome.internal:6443
+---
+apiVersion: v1alpha1
 kind: UserVolumeConfig
 name: longhorn
 provisioning:
   diskSelector:
     match: disk.transport == 'nvme'
-  grow: true
-  minSize: 1GiB
----
-apiVersion: v1alpha1
-kind: UserVolumeConfig
-name: longhorn-sata
-provisioning:
-  diskSelector:
-    match: disk.dev_path == "/dev/sda"
   grow: true
   minSize: 1GiB
 ---
@@ -78,11 +79,6 @@ annotations:
   node.longhorn.io/default-disks-config: '[
     {
     "path": "/var/mnt/longhorn",
-    "allowScheduling": true,
-    "storageReserved": 0
-    },
-    {
-    "path": "/var/mnt/longhorn-sata",
     "allowScheduling": true,
     "storageReserved": 0
     }

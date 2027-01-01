@@ -13,6 +13,7 @@ defaultSettings:
   concurrentAutomaticEngineUpgradePerNodeLimit: "3"
   removeSnapshotsDuringFilesystemTrim: true
   replicaAutoBalance: best-effort
+  storageMinimalAvailablePercentage: "5"
   nodeDrainPolicy: allow-if-replica-is-stopped
   taintToleration: node-role.kubernetes.io/control-plane:NoSchedule
 csi:
